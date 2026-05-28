@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login —Monitoring KontenKreator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+  body { background: var(--c-bg-1); }
+
+  .particles {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--c-accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: rise var(--dur) ease-in infinite;
+    animation-delay: var(--del);
+    left: var(--left);
+    box-shadow: 0 0 6px var(--c-accent);
+  }
+  @keyframes rise {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-20px) scale(1); opacity: 0; }
+  }
+
+  .login-wave {
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 120px;
+    overflow: hidden;
+  }
+  .login-wave svg { width: 100%; height: 100%; }
+
+  .form-group-login { margin-bottom: 16px; }
+  .input-wrap { position: relative; }
+  .input-icon {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--c-text-3);
+    pointer-events: none;
+  }
+  .input-field {
+    width: 100%;
+    padding: 13px 16px 13px 44px;
+    background: var(--c-glass-bg);
+    border: 1px solid var(--c-glass-border);
+    border-radius: var(--radius-sm);
+    color: var(--c-text-1);
+    font-family: var(--font-body);
+    font-size: 15px;
+    backdrop-filter: var(--blur-sm);
+    transition: var(--transition);
+    outline: none;
+  }
+  .input-field::placeholder { color: var(--c-text-3); }
+  .input-field:focus {
+    border-color: var(--c-accent);
+    background: rgba(0,212,255,0.06);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, #00b4d8, #48cae4);
+    color: #fff;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-display);
+    box-shadow: 0 6px 24px rgba(0,180,216,0.4);
+    letter-spacing: 0.5px;
+  }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(0,180,216,0.5); }
+  .btn-login:active { transform: translateY(0); }
+
+  .floating-label {
+    position: absolute;
+    left: 44px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--c-text-3);
+    font-size: 14px;
+    pointer-events: none;
+    transition: var(--transition);
+  }
+
+  .badge-version {
+    display: inline-block;
+    background: var(--c-accent-soft);
+    border: 1px solid var(--c-accent-mid);
+    color: var(--c-accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .login-footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--c-text-3);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-scene">
+  <div class="bg-gradient"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="bg-mesh"></div>
+</div>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Login -->
+<div class="login-page" style="position:relative;z-index:1">
+  <div class="login-card glass">
+    <div class="login-logo">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+
+    <div class="badge-version">✦ Dashboard v2.1</div>
+    <h1 class="login-title">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ ٱللَّهِ وَبَرَكاتُهُ</h1>
+    <p class="login-sub">Masuk ke Monitoring Konten Kreator</p>
+
+    <div class="form-group-login">
+      <div class="input-wrap">
+        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <input class="input-field" type="text" id="username" placeholder="Username" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="form-group-login">
+      <div class="input-wrap">
+        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input class="input-field" type="password" id="password" placeholder="Password" autocomplete="current-password">
+      </div>
+    </div>
+
+    <div class="remember-row">
+      <label>
+        <input type="checkbox" id="rememberMe"> Ingat Saya
+      </label>
+      <span style="color:var(--c-accent);font-size:12px;cursor:pointer">Lupa password?</span>
+    </div>
+
+    <button class="btn-login" onclick="doLogin()">
+      🚀 &nbsp; Masuk Sekarang
+    </button>
+
+    <div class="login-footer">
+      🔒 Koneksi aman dengan enkripsi SSL<br>
+      <strong style="color:var(--c-text-2)">Intan Mutiara Cell</strong> · Content Monitoring System
+    </div>
+  </div>
+</div>
+
+<script>
+// Default creds — change as needed
+const CREDS = { username: 'haikalganteng', password: 'haikal123' };
+
+// Check already logged in
+if (sessionStorage.getItem('imc_auth') === '1' || localStorage.getItem('imc_auth') === '1') {
+  window.location.href = 'index.html';
+}
+
+// Particles
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.setProperty('--left', Math.random() * 100 + '%');
+    p.style.setProperty('--dur', (6 + Math.random() * 10) + 's');
+    p.style.setProperty('--del', (Math.random() * 10) + 's');
+    container.appendChild(p);
+  }
+})();
+
+// Enter key
+document.getElementById('password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('username').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('password').focus();
+});
+
+function doLogin() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const rem = document.getElementById('rememberMe').checked;
+
+  if (!u || !p) {
+    Swal.fire({ icon:'warning', title:'Form Kosong', text:'Masukkan username dan password!', background:'rgba(10,22,40,0.97)', color:'#f0f8ff', confirmButtonColor:'#00b4d8' });
+    return;
+  }
+
+  // Show loading
+  Swal.fire({ title:'Memverifikasi...', allowOutsideClick:false, background:'rgba(10,22,40,0.97)', color:'#f0f8ff', didOpen:()=>Swal.showLoading() });
+
+  setTimeout(() => {
+    if (u === CREDS.username && p === CREDS.password) {
+      if (rem) localStorage.setItem('imc_auth', '1');
+      else sessionStorage.setItem('imc_auth', '1');
+      Swal.fire({ icon:'success', title:'Login Berhasil!', text:'Selamat datang, ' + u + '!', background:'rgba(10,22,40,0.97)', color:'#f0f8ff', confirmButtonColor:'#00b4d8', timer:1500 })
+        .then(() => window.location.href = 'index.html');
+    } else {
+      Swal.fire({ icon:'error', title:'Login Gagal', text:'Username atau password salah!', background:'rgba(10,22,40,0.97)', color:'#f0f8ff', confirmButtonColor:'#00b4d8' });
+    }
+  }, 1200);
+}
+</script>
+</body>
+</html>

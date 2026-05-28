@@ -1,0 +1,3369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Intan Mutiara – Liquid Glass Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   LIQUID GLASS UI — DESIGN TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --bg-base:      #ddeeff;
+  --bg-mid:       #e8f4ff;
+  --blue:         #5ab2ff;
+  --blue-deep:    #2a8cff;
+  --cyan:         #8be9fd;
+  --pink:         #ff71ce;
+  --pink-soft:    #ffaee0;
+  --purple:       #c792ea;
+  --white-glass:  rgba(255,255,255,0.55);
+  --white-glass2: rgba(255,255,255,0.35);
+  --white-glass3: rgba(255,255,255,0.18);
+  --border-glass: rgba(255,255,255,0.70);
+  --border-glow:  rgba(90,178,255,0.45);
+  --shadow-lg:    0 20px 60px rgba(42,140,255,0.18), 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-md:    0 8px 32px rgba(42,140,255,0.14), 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-sm:    0 4px 16px rgba(42,140,255,0.10);
+  --r:            20px;
+  --r-lg:         28px;
+  --r-xl:         36px;
+  --font:         'Outfit', sans-serif;
+  --mono:         'JetBrains Mono', monospace;
+  --sidebar-w:    280px;
+  --text:         #0a2240;
+  --text-2:       #1e4a78;
+  --text-3:       #6090c0;
+  --glow-blue:    0 0 20px rgba(90,178,255,0.55), 0 0 40px rgba(90,178,255,0.25);
+  --glow-pink:    0 0 20px rgba(255,113,206,0.50), 0 0 40px rgba(255,113,206,0.22);
+  --glow-cyan:    0 0 16px rgba(139,233,253,0.50);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body {
+  font-family: var(--font);
+  background: linear-gradient(135deg, #c8e6ff 0%, #ddf0ff 30%, #ffe8f8 65%, #e8d8ff 100%);
+  min-height: 100vh;
+  display: flex;
+  color: var(--text);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── ANIMATED BACKGROUND PARTICLES ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 10% 20%, rgba(90,178,255,0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 400px at 85% 10%, rgba(255,113,206,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 500px at 50% 85%, rgba(199,146,234,0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 5% 80%, rgba(139,233,253,0.15) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: bgShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgShift {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: .85; transform: scale(1.04); }
+}
+
+/* Floating orbs */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 15s ease-in-out infinite alternate;
+}
+.orb-1 { width: 350px; height: 350px; background: rgba(90,178,255,0.22); top: -80px; left: -80px; animation-delay: 0s; }
+.orb-2 { width: 280px; height: 280px; background: rgba(255,113,206,0.20); top: 40%; right: -60px; animation-delay: -5s; }
+.orb-3 { width: 200px; height: 200px; background: rgba(139,233,253,0.18); bottom: 80px; left: 30%; animation-delay: -9s; }
+.orb-4 { width: 160px; height: 160px; background: rgba(199,146,234,0.22); top: 60%; left: 10%; animation-delay: -3s; }
+
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(30px,-20px) scale(1.05); }
+  100% { transform: translate(-15px,25px) scale(.96); }
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR — LIQUID GLASS
+═══════════════════════════════════════════════════ */
+aside.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.62) 0%, rgba(220,240,255,0.48) 50%, rgba(255,220,245,0.40) 100%);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-right: 1.5px solid var(--border-glass);
+  box-shadow: 4px 0 40px rgba(90,178,255,0.12), inset -1px 0 0 rgba(255,255,255,0.8);
+  z-index: 1000;
+  transition: width .35s cubic-bezier(.4,0,.2,1), left .35s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+
+aside.sidebar.closed { width: 80px; }
+aside.sidebar.closed .brand h1,
+aside.sidebar.closed .brand p,
+aside.sidebar.closed .nav-text,
+aside.sidebar.closed .section-label,
+aside.sidebar.closed .theme-label-text { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
+aside.sidebar.closed nav a { justify-content: center; padding: 0; width: 52px; margin: 0 auto; }
+aside.sidebar.closed .nav-icon { margin: 0; }
+aside.sidebar.closed .theme-grid { flex-direction: column; align-items: center; }
+
+.toggle-sidebar {
+  position: absolute; top: 24px; right: 14px;
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+  border: none; color: #fff; font-size: 17px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--glow-blue);
+  transition: all .25s;
+  z-index: 10;
+}
+.toggle-sidebar:hover { transform: rotate(90deg) scale(1.1); }
+
+.brand { position: relative; z-index: 2; margin-bottom: 40px; padding-left: 4px; }
+.brand h1 {
+  font-size: 22px; font-weight: 800;
+  background: linear-gradient(90deg, var(--blue-deep), var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.1; letter-spacing: -0.5px;
+  transition: opacity .25s;
+}
+.brand p {
+  margin-top: 6px; font-size: 9.5px; letter-spacing: 3.5px;
+  text-transform: uppercase; color: var(--text-3); font-family: var(--mono);
+  transition: opacity .25s;
+}
+
+nav { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
+nav a {
+  height: 52px; display: flex; align-items: center; gap: 14px;
+  padding: 0 16px; border-radius: 16px;
+  text-decoration: none; color: var(--text-2);
+  font-weight: 600; font-size: 14.5px;
+  position: relative; overflow: hidden;
+  transition: all .28s cubic-bezier(.4,0,.2,1);
+}
+nav a.active {
+  background: linear-gradient(120deg, rgba(90,178,255,0.25), rgba(255,113,206,0.15));
+  color: var(--blue-deep);
+  border: 1.5px solid rgba(90,178,255,0.45);
+  box-shadow: 0 6px 24px rgba(90,178,255,0.20), inset 0 1px 0 rgba(255,255,255,0.7);
+}
+nav a:hover:not(.active) {
+  background: rgba(255,255,255,0.55);
+  color: var(--blue-deep);
+  transform: translateX(5px);
+  box-shadow: var(--shadow-sm);
+}
+nav a.active::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--blue), var(--pink));
+  box-shadow: var(--glow-blue);
+}
+.nav-icon { font-size: 20px; min-width: 24px; display: flex; align-items: center; justify-content: center; transition: transform .2s; }
+nav a:hover .nav-icon { transform: scale(1.15) rotate(-6deg); }
+.nav-text { transition: opacity .25s; }
+
+.nav-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(90,178,255,0.3), transparent); margin: 16px 0; }
+
+.section-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-3); font-family: var(--mono); margin-bottom: 12px; }
+.theme-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-btn {
+  width: 28px; height: 28px; border-radius: 10px;
+  border: 2px solid transparent; cursor: pointer;
+  transition: all .2s;
+}
+.theme-btn:hover { transform: scale(1.15); }
+.theme-btn.active { border-color: white; box-shadow: 0 0 0 2px rgba(90,178,255,0.6); }
+
+/* ═══════════════════════════════════════════════════
+   MAIN WRAP
+═══════════════════════════════════════════════════ */
+.main-wrap {
+  margin-left: var(--sidebar-w);
+  width: calc(100% - var(--sidebar-w));
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  transition: margin-left .35s cubic-bezier(.4,0,.2,1), width .35s;
+  position: relative; z-index: 1;
+}
+aside.sidebar.closed ~ .main-wrap { margin-left: 80px; width: calc(100% - 80px); }
+
+/* ═══════════════════════════════════════════════════
+   TOPBAR — FLOATING GLASS
+═══════════════════════════════════════════════════ */
+header.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px;
+  background: rgba(255,255,255,0.48);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1.5px solid var(--border-glass);
+  box-shadow: 0 4px 20px rgba(90,178,255,0.10);
+  position: sticky; top: 0; z-index: 900;
+  gap: 16px;
+}
+.topbar-left { display: flex; flex-direction: column; gap: 2px; }
+.page-title { font-size: 1.15rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+.page-sub { font-size: 9.5px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-3); font-family: var(--mono); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.search-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.search-wrap svg { position: absolute; left: 14px; color: var(--text-3); }
+.search-wrap input {
+  width: 260px; height: 42px;
+  padding: 0 16px 0 40px;
+  background: rgba(255,255,255,0.60);
+  border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 14px; outline: none;
+  font-family: var(--font); font-size: 13.5px; color: var(--text);
+  backdrop-filter: blur(10px);
+  transition: all .25s;
+  box-shadow: 0 2px 12px rgba(90,178,255,0.08);
+}
+.search-wrap input:focus {
+  border-color: rgba(90,178,255,0.60);
+  box-shadow: 0 0 0 3px rgba(90,178,255,0.15), var(--glow-blue);
+  background: rgba(255,255,255,0.80);
+}
+.search-wrap input::placeholder { color: var(--text-3); }
+
+.btn-add {
+  height: 42px; padding: 0 20px;
+  background: linear-gradient(135deg, var(--blue), var(--pink));
+  border: none; border-radius: 14px;
+  color: #fff; font-family: var(--font); font-size: 13.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(90,178,255,0.35), 0 2px 8px rgba(255,113,206,0.25);
+  transition: all .25s;
+  position: relative; overflow: hidden;
+}
+.btn-add::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  pointer-events: none;
+}
+.btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(90,178,255,0.45), 0 4px 12px rgba(255,113,206,0.35); }
+.btn-add:active { transform: translateY(0); }
+
+/* Notification badge */
+.notif-btn {
+  position: relative; width: 42px; height: 42px;
+  background: rgba(255,255,255,0.60); border: 1.5px solid var(--border-glass);
+  border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: all .2s;
+  box-shadow: var(--shadow-sm);
+}
+.notif-btn:hover { background: rgba(255,255,255,0.85); box-shadow: var(--shadow-md); }
+.notif-dot {
+  position: absolute; top: 8px; right: 8px; width: 8px; height: 8px;
+  background: var(--pink); border-radius: 50%;
+  box-shadow: var(--glow-pink);
+  animation: pulse-dot 2s ease infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { transform: scale(1); box-shadow: var(--glow-pink); }
+  50% { transform: scale(1.3); box-shadow: 0 0 14px rgba(255,113,206,0.8); }
+}
+
+.user-bubble {
+  width: 42px; height: 42px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: #fff;
+  box-shadow: var(--glow-blue);
+  cursor: pointer; transition: all .2s;
+}
+.user-bubble:hover { transform: scale(1.05); }
+
+/* ═══════════════════════════════════════════════════
+   CONTENT AREA
+═══════════════════════════════════════════════════ */
+main.content {
+  padding: 28px;
+  display: flex; flex-direction: column; gap: 24px;
+  flex: 1;
+}
+
+/* ── ANALYTICS ROW ── */
+.analytics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 2fr;
+  gap: 18px;
+}
+
+/* ── GLASS CARD ── */
+.glass-card {
+  background: var(--white-glass);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.9);
+  position: relative; overflow: hidden;
+  transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s;
+}
+.glass-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+  pointer-events: none;
+}
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.stat-card { padding: 24px; }
+.stat-card .stat-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 16px;
+}
+.stat-card .stat-label {
+  font-size: 9.5px; font-family: var(--mono); letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--text-3); margin-bottom: 8px;
+}
+.stat-card .stat-value {
+  font-size: 2.8rem; font-weight: 800;
+  letter-spacing: -2px; line-height: 1;
+  background: linear-gradient(135deg, var(--text), var(--blue-deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.stat-card.pink .stat-value {
+  background: linear-gradient(135deg, #d444a8, var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card.cyan .stat-value {
+  background: linear-gradient(135deg, #0090cc, var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card.purple .stat-value {
+  background: linear-gradient(135deg, #8040b8, var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card .stat-sub { font-size: 11.5px; color: var(--text-3); font-weight: 400; }
+
+.icon-blue   { background: linear-gradient(135deg, rgba(90,178,255,0.25), rgba(90,178,255,0.10)); }
+.icon-pink   { background: linear-gradient(135deg, rgba(255,113,206,0.25), rgba(255,113,206,0.10)); }
+.icon-cyan   { background: linear-gradient(135deg, rgba(139,233,253,0.30), rgba(139,233,253,0.12)); }
+.icon-purple { background: linear-gradient(135deg, rgba(199,146,234,0.25), rgba(199,146,234,0.10)); }
+
+/* ── CHART CARD ── */
+.chart-card { padding: 22px; }
+.card-title { font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 14px; }
+.chart-outer { position: relative; height: 200px; display: flex; justify-content: center; align-items: center; }
+#inventoryDonut { width: 100% !important; height: 100% !important; }
+
+/* ═══════════════════════════════════════════════════
+   TABLE SECTION — GLASS PANEL
+═══════════════════════════════════════════════════ */
+section.table-section {
+  background: var(--white-glass);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.9);
+  overflow: hidden;
+  animation: fadeUp .5s ease both;
+}
+
+.table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 26px;
+  border-bottom: 1px solid rgba(255,255,255,0.60);
+  background: rgba(255,255,255,0.30);
+  flex-wrap: wrap; gap: 12px;
+}
+.table-header h2 { font-size: 16px; font-weight: 800; color: var(--text); }
+.glass-badge {
+  background: linear-gradient(135deg, rgba(90,178,255,0.20), rgba(255,113,206,0.15));
+  border: 1px solid rgba(90,178,255,0.35);
+  color: var(--blue-deep); font-size: 10.5px; font-family: var(--mono);
+  font-weight: 600; padding: 5px 14px; border-radius: 99px;
+  letter-spacing: .06em;
+}
+
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 26px;
+  border-bottom: 1px solid rgba(255,255,255,0.50);
+  background: rgba(255,255,255,0.20);
+  flex-wrap: wrap;
+}
+.filter-label { font-size: 9.5px; font-family: var(--mono); color: var(--text-3); letter-spacing: 2px; text-transform: uppercase; margin-right: 4px; white-space: nowrap; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 99px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.75);
+  font-family: var(--font); font-size: 12.5px; font-weight: 600;
+  color: var(--text-2); cursor: pointer; white-space: nowrap;
+  transition: all .2s;
+  backdrop-filter: blur(8px);
+}
+.filter-chip:hover { border-color: rgba(90,178,255,0.50); color: var(--blue-deep); background: rgba(255,255,255,0.75); }
+.filter-chip.active {
+  background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 16px rgba(90,178,255,0.35);
+}
+.chip-count { font-size: 10px; background: rgba(255,255,255,0.25); border-radius: 99px; padding: 1px 7px; }
+
+/* TABLE */
+.table-scroll { width: 100%; overflow-x: auto; }
+table { min-width: 1050px; width: 100%; border-collapse: collapse; text-align: left; }
+thead th {
+  padding: 13px 18px; font-size: 9.5px; font-family: var(--mono); font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--text-3);
+  background: rgba(220,240,255,0.30);
+  border-bottom: 1px solid rgba(255,255,255,0.60);
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid rgba(255,255,255,0.45); transition: background .15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(90,178,255,0.06); }
+tbody td { padding: 12px 16px; vertical-align: middle; }
+
+.prod-id { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); letter-spacing: .06em; }
+.prod-name { font-weight: 700; font-size: 13.5px; color: var(--text); }
+.prod-var { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); letter-spacing: .04em; margin-top: 2px; }
+
+.qty-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; padding: 5px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; font-family: var(--mono);
+  background: rgba(90,178,255,0.12);
+  border: 1px solid rgba(90,178,255,0.30);
+  color: var(--blue-deep);
+}
+.qty-pill.low { background: rgba(255,180,0,0.12); border-color: rgba(255,180,0,0.30); color: #b87700; }
+.qty-pill.zero { background: rgba(255,80,120,0.12); border-color: rgba(255,80,120,0.30); color: #cc2244; }
+
+.price-txt { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--blue-deep); }
+.price-txt.empty { color: var(--text-3); }
+
+.action-group { display: flex; gap: 7px; justify-content: flex-end; }
+.btn-icon {
+  width: 34px; height: 34px; border-radius: 11px; border: 1.5px solid;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer;
+  background: rgba(255,255,255,0.55); backdrop-filter: blur(8px);
+  transition: all .18s;
+}
+.btn-edit { border-color: rgba(90,178,255,0.45); color: var(--blue-deep); }
+.btn-edit:hover { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); transform: scale(1.08); box-shadow: var(--glow-blue); }
+.btn-del  { border-color: rgba(255,80,120,0.40); color: #cc2244; }
+.btn-del:hover  { background: #e02060; color: #fff; border-color: #e02060; transform: scale(1.08); box-shadow: var(--glow-pink); }
+.btn-hist { border-color: rgba(199,146,234,0.45); color: #8040b8; }
+.btn-hist:hover { background: var(--purple); color: #fff; border-color: var(--purple); transform: scale(1.08); box-shadow: 0 0 12px rgba(199,146,234,0.55); }
+
+/* PAGINATION */
+.pagination-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 26px;
+  border-top: 1px solid rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.20);
+  flex-wrap: wrap; gap: 10px;
+}
+.pagination-info { font-size: 11px; font-family: var(--mono); color: var(--text-3); }
+.pagination-controls { display: flex; align-items: center; gap: 5px; }
+.pg-btn {
+  width: 32px; height: 32px; border-radius: 10px;
+  border: 1.5px solid rgba(255,255,255,0.70);
+  background: rgba(255,255,255,0.55); backdrop-filter: blur(8px);
+  color: var(--text-2); font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all .18s; display: flex; align-items: center; justify-content: center;
+}
+.pg-btn:hover:not(:disabled) { border-color: rgba(90,178,255,0.55); color: var(--blue-deep); background: rgba(255,255,255,0.80); }
+.pg-btn.active { background: linear-gradient(135deg, var(--blue), var(--blue-deep)); border-color: transparent; color: #fff; box-shadow: 0 3px 12px rgba(90,178,255,0.35); }
+.pg-btn:disabled { opacity: .35; cursor: not-allowed; }
+.pg-ellipsis { color: var(--text-3); font-size: 11.5px; padding: 0 3px; }
+.perpage-select {
+  padding: 5px 10px; border: 1.5px solid rgba(255,255,255,0.70);
+  border-radius: 10px; background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(8px);
+  font-family: var(--mono); font-size: 11.5px; color: var(--text-2);
+  cursor: pointer; outline: none;
+}
+.perpage-select:focus { border-color: rgba(90,178,255,0.55); }
+
+/* LOADING / EMPTY */
+#loading-state { padding: 4rem; display: flex; justify-content: center; gap: 8px; align-items: center; }
+.dot { width: 9px; height: 9px; border-radius: 50%; animation: dotBounce .8s ease infinite; }
+.dot-1 { background: var(--blue); animation-delay: 0s; }
+.dot-2 { background: var(--pink); animation-delay: .15s; }
+.dot-3 { background: var(--purple); animation-delay: .3s; }
+#empty-state { display: none; padding: 4rem; text-align: center; color: var(--text-3); font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════
+   HISTORY SECTION — RIWAYAT PERUBAHAN
+═══════════════════════════════════════════════════ */
+.history-section { }
+
+.history-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 26px;
+  border-bottom: 1px solid rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.25);
+  flex-wrap: wrap; gap: 12px;
+}
+.history-header h2 { font-size: 16px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.history-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.search-history {
+  height: 36px; padding: 0 14px; width: 220px;
+  background: rgba(255,255,255,0.60); border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 12px; outline: none; font-family: var(--font); font-size: 12.5px; color: var(--text);
+  transition: all .2s;
+}
+.search-history:focus { border-color: rgba(90,178,255,0.55); box-shadow: 0 0 0 3px rgba(90,178,255,0.12); }
+
+.filter-history {
+  height: 36px; padding: 0 10px;
+  background: rgba(255,255,255,0.60); border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 12px; outline: none; font-family: var(--font); font-size: 12.5px; color: var(--text);
+  cursor: pointer;
+}
+
+.btn-export {
+  height: 36px; padding: 0 16px; border-radius: 12px; border: none; cursor: pointer;
+  font-family: var(--font); font-size: 12px; font-weight: 700;
+  transition: all .2s;
+}
+.btn-export-csv { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 3px 12px rgba(34,197,94,0.30); }
+.btn-export-csv:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(34,197,94,0.40); }
+
+/* History Timeline */
+.history-list { padding: 18px 26px; display: flex; flex-direction: column; gap: 12px; max-height: 480px; overflow-y: auto; }
+.history-list::-webkit-scrollbar { width: 5px; }
+.history-list::-webkit-scrollbar-track { background: transparent; }
+.history-list::-webkit-scrollbar-thumb { background: rgba(90,178,255,0.35); border-radius: 99px; }
+
+.history-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 18px; border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.80);
+  box-shadow: 0 3px 12px rgba(90,178,255,0.08);
+  position: relative; overflow: hidden;
+  transition: all .22s;
+  backdrop-filter: blur(10px);
+}
+.history-item:hover { background: rgba(255,255,255,0.75); transform: translateX(4px); box-shadow: var(--shadow-md); }
+
+.history-line {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  border-radius: 0 3px 3px 0;
+}
+.line-edit   { background: linear-gradient(180deg, var(--blue), var(--cyan)); }
+.line-stock  { background: linear-gradient(180deg, #22c55e, #10b981); }
+.line-price  { background: linear-gradient(180deg, var(--pink), var(--purple)); }
+.line-add    { background: linear-gradient(180deg, var(--cyan), var(--blue)); }
+.line-delete { background: linear-gradient(180deg, #f87171, #ef4444); }
+
+.history-icon {
+  width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.history-content { flex: 1; min-width: 0; }
+.history-name { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.history-detail { font-size: 11.5px; color: var(--text-2); margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.history-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.history-time { font-size: 10.5px; font-family: var(--mono); color: var(--text-3); }
+.history-user { font-size: 10.5px; font-family: var(--mono); color: var(--blue-deep); }
+
+.change-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 8px; font-size: 10.5px; font-family: var(--mono); font-weight: 600;
+}
+.badge-edit   { background: rgba(90,178,255,0.15); color: var(--blue-deep); border: 1px solid rgba(90,178,255,0.30); }
+.badge-stock  { background: rgba(34,197,94,0.12); color: #16a34a; border: 1px solid rgba(34,197,94,0.25); }
+.badge-price  { background: rgba(255,113,206,0.12); color: #b03090; border: 1px solid rgba(255,113,206,0.30); }
+.badge-add    { background: rgba(139,233,253,0.18); color: #0070a0; border: 1px solid rgba(139,233,253,0.40); }
+.badge-delete { background: rgba(239,68,68,0.10); color: #cc2020; border: 1px solid rgba(239,68,68,0.25); }
+
+.change-arrow { color: var(--text-3); font-size: 12px; }
+.val-old { color: #cc4444; text-decoration: line-through; font-family: var(--mono); font-size: 11px; }
+.val-new { color: #1e8040; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+
+.btn-undo {
+  padding: 4px 12px; border-radius: 9px; border: 1.5px solid rgba(255,113,206,0.40);
+  background: rgba(255,113,206,0.10); color: #b03090; font-size: 11px; font-family: var(--font); font-weight: 600;
+  cursor: pointer; transition: all .18s; white-space: nowrap;
+}
+.btn-undo:hover { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: var(--glow-pink); }
+
+.history-empty { padding: 3rem; text-align: center; color: var(--text-3); font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════
+   MODALS — LIQUID GLASS
+═══════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,34,64,0.45);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999; padding: 20px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .28s ease, visibility .28s ease;
+}
+.modal-overlay.open { opacity: 1; visibility: visible; pointer-events: all; }
+
+.modal-box {
+  background: linear-gradient(150deg, rgba(255,255,255,0.82) 0%, rgba(235,248,255,0.78) 50%, rgba(255,235,250,0.72) 100%);
+  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--r-xl);
+  width: 100%; max-width: 520px; padding: 32px;
+  box-shadow: 0 40px 100px rgba(10,34,64,0.25), 0 8px 30px rgba(90,178,255,0.15), inset 0 1px 0 rgba(255,255,255,0.95);
+  transform: translateY(24px) scale(.97);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  position: relative; overflow: hidden;
+}
+.modal-box::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px; width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(90,178,255,0.18), transparent 70%);
+  pointer-events: none;
+}
+.modal-overlay.open .modal-box { transform: translateY(0) scale(1); }
+
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.modal-head h3 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.modal-close {
+  width: 36px; height: 36px; border-radius: 12px;
+  border: 1.5px solid rgba(255,255,255,0.70); background: rgba(255,255,255,0.55);
+  cursor: pointer; font-size: 18px; color: var(--text-3);
+  display: flex; align-items: center; justify-content: center; transition: all .2s;
+}
+.modal-close:hover { background: #e02060; border-color: #e02060; color: #fff; box-shadow: var(--glow-pink); }
+
+.modal-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 24px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 9.5px; font-family: var(--mono); font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--text-3); }
+.field input {
+  background: rgba(255,255,255,0.65);
+  border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 14px; padding: 12px 16px;
+  font-family: var(--font); font-size: 14px; color: var(--text);
+  outline: none; transition: all .22s;
+  backdrop-filter: blur(8px);
+}
+.field input:focus { border-color: rgba(90,178,255,0.55); box-shadow: 0 0 0 3px rgba(90,178,255,0.12), var(--glow-blue); background: rgba(255,255,255,0.85); }
+.field input[readonly], .field input:disabled { background: rgba(240,248,255,0.55); cursor: not-allowed; opacity: .7; }
+
+.btn-submit {
+  width: 100%; padding: 14px; border-radius: 16px; border: none;
+  background: linear-gradient(135deg, var(--blue), var(--blue-deep), var(--pink));
+  background-size: 200% 200%;
+  color: #fff; font-family: var(--font); font-size: 15px; font-weight: 700;
+  cursor: pointer; letter-spacing: .02em;
+  box-shadow: 0 6px 24px rgba(90,178,255,0.35), 0 3px 12px rgba(255,113,206,0.25);
+  transition: all .25s; position: relative; overflow: hidden;
+  animation: gradShift 4s ease infinite;
+}
+@keyframes gradShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.btn-submit::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent 60%);
+  pointer-events: none;
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(90,178,255,0.45), 0 5px 15px rgba(255,113,206,0.35); }
+.btn-submit:active { transform: translateY(0); }
+
+/* ── HISTORY MODAL ── */
+.history-modal-box {
+  max-width: 700px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.history-modal-box::-webkit-scrollbar { width: 5px; }
+.history-modal-box::-webkit-scrollbar-thumb { background: rgba(90,178,255,0.35); border-radius: 99px; }
+
+.history-modal-timeline { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.hm-item {
+  padding: 14px 18px; border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.75);
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.hm-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  box-shadow: 0 0 8px currentColor;
+}
+.dot-blue  { background: var(--blue);  color: var(--blue);  }
+.dot-pink  { background: var(--pink);  color: var(--pink);  }
+.dot-green { background: #22c55e; color: #22c55e; }
+
+/* ═══════════════════════════════════════════════════
+   MOBILE CARDS
+═══════════════════════════════════════════════════ */
+.mobile-list { display: none; }
+@media (max-width:768px) {
+  .table-scroll { display: none; }
+  .mobile-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .mobile-card {
+    background: rgba(255,255,255,0.65); border: 1.5px solid rgba(255,255,255,0.85);
+    border-radius: 20px; padding: 16px; backdrop-filter: blur(14px);
+    box-shadow: 0 4px 16px rgba(90,178,255,0.10);
+  }
+  .mc-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.55); font-size: 12.5px; }
+  .mc-row:last-child { border-bottom: none; }
+  .mc-label { color: var(--text-3); font-weight: 600; }
+  .mc-val { color: var(--text); font-weight: 700; text-align: right; }
+  .mc-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .mc-btn { flex: 1; height: 40px; border-radius: 13px; border: 1.5px solid; background: rgba(255,255,255,0.55); font-size: 13px; cursor: pointer; font-weight: 700; transition: all .2s; }
+  .mc-edit { border-color: rgba(90,178,255,0.45); color: var(--blue-deep); }
+  .mc-edit:hover { background: var(--blue-deep); color: #fff; }
+  .mc-del  { border-color: rgba(255,80,120,0.40); color: #cc2244; }
+  .mc-del:hover  { background: #e02060; color: #fff; }
+  .mc-hist { border-color: rgba(199,146,234,0.45); color: #8040b8; }
+  .mc-hist:hover { background: var(--purple); color: #fff; }
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media (max-width: 1280px) {
+  .analytics-row { grid-template-columns: 1fr 1fr 1fr; }
+  .analytics-row .chart-card { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .analytics-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  aside.sidebar { left: -280px; width: 280px !important; }
+  aside.sidebar.open { left: 0; }
+  aside.sidebar.closed { left: -280px; }
+  .main-wrap { margin-left: 0 !important; width: 100% !important; }
+  .mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 999; display: none; }
+  .mobile-overlay.show { display: block; }
+}
+@media (max-width: 640px) {
+  main.content { padding: 14px; gap: 16px; }
+  .analytics-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+  header.topbar { padding: 14px 16px; flex-wrap: wrap; }
+  .search-wrap input { width: 160px; }
+  .btn-add { padding: 0 14px; font-size: 12px; }
+}
+
+/* ─ ANIMATIONS ─ */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dotBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+.history-item { animation: slideIn .3s ease both; }
+</style>
+</head>
+
+<body>
+<!-- Orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb orb-4"></div>
+
+<!-- Mobile overlay -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <button class="toggle-sidebar" id="toggleSidebar">☰</button>
+  <div class="brand">
+    <h1>Intan Mutiara</h1>
+    <p class="theme-label-text">Management System</p>
+  </div>
+
+  <nav>
+    <a href="#" class="nav-link active" id="link-dashboard">
+      <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+    </a>
+    <a href="#"><span class="nav-icon">📦</span><span class="nav-text">Produk</span></a>
+    <a href="#"><span class="nav-icon">🛒</span><span class="nav-text">Penjualan</span></a>
+    <a href="#"><span class="nav-icon">📈</span><span class="nav-text">Laporan</span></a>
+    <a href="#"><span class="nav-icon">🕐</span><span class="nav-text">Riwayat</span></a>
+    <a href="#"><span class="nav-icon">⚙️</span><span class="nav-text">Pengaturan</span></a>
+  </nav>
+
+  <div class="nav-divider"></div>
+
+  <div style="position:relative;z-index:2;">
+    <p class="section-label">🎨 Tema</p>
+    <div class="theme-grid">
+      <button class="theme-btn active" data-theme="liquid" title="Liquid Glass" style="background:linear-gradient(135deg,#5ab2ff,#ff71ce)" onclick="applyTheme(this)"></button>
+      <button class="theme-btn" data-theme="ocean" title="Ocean" style="background:linear-gradient(135deg,#0a1628,#0ea5e9)" onclick="applyTheme(this)"></button>
+      <button class="theme-btn" data-theme="dusk" title="Dusk" style="background:linear-gradient(135deg,#1a0a2e,#c792ea)" onclick="applyTheme(this)"></button>
+      <button class="theme-btn" data-theme="dark" title="Dark" style="background:linear-gradient(135deg,#0a0c14,#5ab2ff)" onclick="applyTheme(this)"></button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN WRAP -->
+<div class="main-wrap" id="mainWrap">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="page-title">Stock Second Mutiara Group</span>
+      <span class="page-sub">Master Barang · Real-Time · Liquid Glass UI</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="searchBar" placeholder="Cari produk..." autocomplete="off"/>
+      </div>
+      <button class="notif-btn" id="notifBtn" title="Notifikasi Perubahan">🔔<div class="notif-dot" id="notifDot" style="display:none"></div></button>
+      <button class="btn-add" id="btn-open-tambah">+ Tambah Produk</button>
+      <div class="user-bubble" title="Admin">A</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ANALYTICS ROW -->
+    <section class="analytics-row">
+      <article class="glass-card stat-card">
+        <div class="stat-icon icon-blue">📱</div>
+        <p class="stat-label">Total SKU</p>
+        <h2 class="stat-value" id="stat-total">—</h2>
+        <p class="stat-sub">Produk terdaftar</p>
+      </article>
+
+      <article class="glass-card stat-card cyan">
+        <div class="stat-icon icon-cyan">📦</div>
+        <p class="stat-label">Total Unit</p>
+        <h2 class="stat-value" id="stat-stok">—</h2>
+        <p class="stat-sub">Unit dalam stok</p>
+      </article>
+
+      <article class="glass-card stat-card pink">
+        <div class="stat-icon icon-pink">💎</div>
+        <p class="stat-label">Nilai Inventory</p>
+        <h2 class="stat-value" id="stat-nilai">—</h2>
+        <p class="stat-sub">Estimasi total nilai</p>
+      </article>
+
+      <article class="glass-card chart-card">
+        <p class="card-title">Komposisi Stok Terbanyak</p>
+        <div class="chart-outer">
+          <canvas id="inventoryDonut"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- TABLE SECTION -->
+    <section class="glass-card table-section">
+      <div class="table-header">
+        <h2>Daftar Produk</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="glass-badge" id="row-count-badge">0 baris</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:9.5px;font-family:var(--mono);color:var(--text-3);text-transform:uppercase;letter-spacing:2px;">Per Halaman</label>
+            <select class="perpage-select" id="perpage-select">
+              <option value="15">15</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-chip active" data-filter="semua">Semua <span class="chip-count" id="cnt-semua">0</span></button>
+        <button class="filter-chip" data-filter="ada">✅ Stok Ada <span class="chip-count" id="cnt-ada">0</span></button>
+        <button class="filter-chip" data-filter="habis">🔴 Stok Habis <span class="chip-count" id="cnt-habis">0</span></button>
+        <button class="filter-chip" data-filter="menipis">🟡 Menipis <span class="chip-count" id="cnt-menipis">0</span></button>
+        <button class="filter-chip" data-filter="no-harga">💰 Belum Harga <span class="chip-count" id="cnt-no-harga">0</span></button>
+      </div>
+
+      <div class="mobile-list" id="mobile-list"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Id Produk</th>
+              <th>Nama Produk</th>
+              <th>Variasi</th>
+              <th style="text-align:center">Stok Lama</th>
+              <th style="text-align:center">Stok Baru</th>
+              <th style="text-align:right">Harga Saat Ini</th>
+              <th style="text-align:right">Harga Terbaru</th>
+              <th style="text-align:right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="loading-state">
+        <div class="dot dot-1"></div><div class="dot dot-2"></div><div class="dot dot-3"></div>
+      </div>
+      <div id="empty-state">📦 Belum ada produk yang cocok.</div>
+
+      <div class="pagination-bar" id="pagination-bar" style="display:none;">
+        <span class="pagination-info" id="pagination-info">Menampilkan 0–0 dari 0 data</span>
+        <div class="pagination-controls" id="pagination-controls"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY SECTION -->
+    <section class="glass-card history-section" id="history-section">
+      <div class="history-header">
+        <h2>🕐 Riwayat Perubahan Produk
+          <span class="glass-badge" id="history-count-badge" style="font-size:10px;">0 entri</span>
+          <span id="live-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:var(--glow-pink);animation:pulse-dot 2s infinite;margin-left:6px;" title="Live"></span>
+        </h2>
+        <div class="history-controls">
+          <input type="search" class="search-history" id="searchHistory" placeholder="Cari riwayat..."/>
+          <select class="filter-history" id="filterHistory">
+            <option value="all">Semua Tipe</option>
+            <option value="edit">Edit Produk</option>
+            <option value="stock">Perubahan Stok</option>
+            <option value="price">Perubahan Harga</option>
+            <option value="add">Produk Baru</option>
+            <option value="delete">Hapus Produk</option>
+          </select>
+          <button class="btn-export btn-export-csv" onclick="exportHistoryCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty" id="history-empty">📝 Belum ada riwayat perubahan. Mulai edit produk untuk merekam aktivitas.</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL TAMBAH -->
+<div class="modal-overlay" id="modal-tambah">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>✨ Produk Baru</h3>
+      <button class="modal-close" data-close="modal-tambah">×</button>
+    </div>
+    <p class="modal-sub">Isi semua field wajib (*) untuk menyimpan produk baru.</p>
+    <form id="form-tambah" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label>ID Produk *</label>
+          <input id="f-id" name="Id Produk" type="text" readonly placeholder="Auto-generate..."/>
+        </div>
+        <div class="field">
+          <label>Nama Variasi</label>
+          <input id="f-variasi" name="Nama Variasi" type="text" placeholder="8/256 GB" autocomplete="off"/>
+        </div>
+        <div class="field full">
+          <label>Nama Produk *</label>
+          <input id="f-nama" name="Nama Produk" type="text" placeholder="iPhone 14 Pro Max" required autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Stok Lama</label>
+          <input id="f-stok-lama" name="Stok Lama" type="number" min="0" placeholder="0"/>
+        </div>
+        <div class="field">
+          <label>Stok Baru *</label>
+          <input id="f-stok" name="Stok Baru" type="number" min="0" placeholder="0" required/>
+        </div>
+        <div class="field">
+          <label>Harga Jual Saat Ini</label>
+          <input id="f-harga" name="Harga Jual Saat Ini" type="text" placeholder="Rp 0" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Harga Terbaru</label>
+          <input id="f-harga-baru" name="Harga Terbaru" type="text" placeholder="Rp 0" autocomplete="off"/>
+        </div>
+        <div class="full" style="margin-top:6px;">
+          <button type="submit" class="btn-submit">💾 Simpan Produk</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>✏️ Edit Produk</h3>
+      <button class="modal-close" data-close="modal-edit">×</button>
+    </div>
+    <p class="modal-sub">ID tidak bisa diubah. Kosongkan field jika tidak ingin diperbarui.</p>
+    <form id="form-edit" novalidate>
+      <input type="hidden" id="e-id"/>
+      <div class="form-grid">
+        <div class="field">
+          <label>ID Produk</label>
+          <input id="e-id-display" type="text" disabled/>
+        </div>
+        <div class="field">
+          <label>Nama Variasi</label>
+          <input id="e-variasi" name="Nama Variasi" type="text" autocomplete="off"/>
+        </div>
+        <div class="field full">
+          <label>Nama Produk *</label>
+          <input id="e-nama" name="Nama Produk" type="text" required autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Stok Lama (read-only)</label>
+          <input id="e-stok-lama" type="number" min="0" readonly/>
+        </div>
+        <div class="field">
+          <label>Stok Baru</label>
+          <input id="e-stok" name="Stok Baru" type="number" min="0" placeholder="Input stok terbaru"/>
+        </div>
+        <div class="field">
+          <label>Harga Jual Saat Ini</label>
+          <input id="e-harga" type="text" readonly/>
+        </div>
+        <div class="field">
+          <label>Harga Terbaru</label>
+          <input id="e-harga-baru" name="Harga Terbaru" type="text" placeholder="Input harga terbaru" autocomplete="off"/>
+        </div>
+        <div class="full" style="margin-top:6px;">
+          <button type="submit" class="btn-submit">🔄 Update Sekarang</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL HISTORY DETAIL -->
+<div class="modal-overlay" id="modal-history">
+  <div class="modal-box history-modal-box">
+    <div class="modal-head">
+      <h3>📋 Riwayat Produk</h3>
+      <button class="modal-close" data-close="modal-history">×</button>
+    </div>
+    <p class="modal-sub" id="history-modal-sub">Riwayat perubahan lengkap untuk produk ini.</p>
+    <div class="history-modal-timeline" id="history-modal-timeline"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   CONFIG
+══════════════════════════════════════════════════ */
+const SHEETDB_URL = 'https://sheetdb.io/api/v1/xi5x6k42rffdn';
+const ID_PREFIX = 'HP';
+const ID_PAD = 5;
+const CURRENT_USER = 'Admin';
+
+let myChart = null;
+let allData = [];
+let activeFilter = 'semua';
+let currentPage = 1;
+let pageSize = 25;
+let filteredData = [];
+let historyLog = [];   // [{id, produk, tipe, stokLama, stokBaru, hargaLama, hargaBaru, editor, waktu}]
+
+/* ── Load persisted history from localStorage ── */
+function loadHistory() {
+  try {
+    const saved = localStorage.getItem('im_history');
+    if (saved) historyLog = JSON.parse(saved);
+  } catch(e) { historyLog = []; }
+}
+function saveHistory() {
+  try { localStorage.setItem('im_history', JSON.stringify(historyLog.slice(0, 200))); } catch(e){}
+}
+function pushHistory(entry) {
+  historyLog.unshift({ ...entry, id: Date.now() });
+  saveHistory();
+  renderHistoryList();
+  flashNotif();
+}
+
+/* ── SHEETDB API ── */
+async function sheetdbGetAll() {
+  const r = await fetch(SHEETDB_URL);
+  if (!r.ok) throw new Error(`SheetDB GET error [${r.status}]`);
+  return r.json();
+}
+async function sheetdbInsert(row) {
+  const r = await fetch(SHEETDB_URL, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({data:[row]})
+  });
+  if (!r.ok) throw new Error(`SheetDB INSERT error [${r.status}]`);
+  return r.json();
+}
+async function sheetdbPatch(col, val, patch) {
+  const url = `${SHEETDB_URL}/${encodeURIComponent(col)}/${encodeURIComponent(val)}`;
+  const r = await fetch(url, {
+    method:'PATCH', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({data: patch})
+  });
+  if (!r.ok) throw new Error(`SheetDB PATCH error [${r.status}]`);
+  return r.json();
+}
+async function sheetdbDelete(col, val) {
+  const url = `${SHEETDB_URL}/${encodeURIComponent(col)}/${encodeURIComponent(val)}`;
+  const r = await fetch(url, { method:'DELETE', headers:{'Content-Type':'application/json'} });
+  if (!r.ok) throw new Error(`SheetDB DELETE error [${r.status}]`);
+  return r.json();
+}
+
+/* ── ID GENERATE ── */
+async function generateId() {
+  try {
+    const src = allData.length > 0 ? allData : await sheetdbGetAll();
+    const nums = src.map(d => { const m = String(d['Id Produk']||'').match(/(\d+)$/); return m?parseInt(m[1]):0; }).filter(n=>!isNaN(n));
+    const next = (nums.length?Math.max(...nums):0)+1;
+    let pfx = ID_PREFIX;
+    if (src.length>0) { const pm=String(src[src.length-1]['Id Produk']||'').match(/^([A-Za-z]+)/); if(pm) pfx=pm[1].toUpperCase(); }
+    document.getElementById('f-id').value = pfx + String(next).padStart(ID_PAD,'0');
+  } catch(e) {
+    document.getElementById('f-id').value = ID_PREFIX + Date.now().toString().slice(-5);
+  }
+}
+
+/* ── FETCH ── */
+async function fetchData() {
+  showLoading(true);
+  try {
+    const json = await sheetdbGetAll();
+    allData = Array.isArray(json) ? json.filter(it => it && (String(it['Id Produk']||'').trim()!=='' || String(it['Nama Produk']||'').trim()!=='')) : [];
+    applyFilters();
+    updateStats(allData);
+    renderDonut(allData);
+  } catch(e) {
+    showLoading(false);
+    Swal.fire({ icon:'error', title:'Koneksi Gagal', text:'Tidak dapat mengambil data dari SheetDB.', confirmButtonText:'OK', background:'rgba(255,255,255,0.9)', backdrop:'rgba(10,34,64,0.45)', borderRadius:'20px' });
+  }
+}
+
+/* ── FILTERS ── */
+function applyFilters() {
+  const q = (document.getElementById('searchBar').value||'').toLowerCase().trim();
+  let result = [...allData];
+  if(q) result = result.filter(d =>
+    String(d['Nama Produk']||'').toLowerCase().includes(q) ||
+    String(d['Id Produk']||'').toLowerCase().includes(q) ||
+    String(d['Nama Variasi']||'').toLowerCase().includes(q)
+  );
+  switch(activeFilter) {
+    case 'ada':      result=result.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)>0); break;
+    case 'habis':    result=result.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)===0); break;
+    case 'menipis':  result=result.filter(d=>{const s=Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0;return s>0&&s<5;}); break;
+    case 'no-harga': result=result.filter(d=>{const h=String(d['Harga Jual Saat Ini']||'').trim();return h===''||h==='-'||h==='0'||h.toLowerCase()==='rp 0';}); break;
+  }
+  filteredData = result;
+  updateChipCounts();
+  renderTable(filteredData);
+}
+
+function updateChipCounts() {
+  const q=(document.getElementById('searchBar').value||'').toLowerCase().trim();
+  const base=q?allData.filter(d=>String(d['Nama Produk']||'').toLowerCase().includes(q)||String(d['Id Produk']||'').toLowerCase().includes(q)||String(d['Nama Variasi']||'').toLowerCase().includes(q)):allData;
+  const s=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  s('cnt-semua',base.length);
+  s('cnt-ada',base.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)>0).length);
+  s('cnt-habis',base.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)===0).length);
+  s('cnt-menipis',base.filter(d=>{const s2=Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0;return s2>0&&s2<5;}).length);
+  s('cnt-no-harga',base.filter(d=>{const h=String(d['Harga Jual Saat Ini']||'').trim();return h===''||h==='-'||h==='0'||h.toLowerCase()==='rp 0';}).length);
+}
+
+/* ── TABLE RENDER ── */
+function renderTable(data) {
+  showLoading(false);
+  const tbody = document.getElementById('table-body');
+  const mobileList = document.getElementById('mobile-list');
+  const empty = document.getElementById('empty-state');
+  const pgBar = document.getElementById('pagination-bar');
+  tbody.innerHTML=''; mobileList.innerHTML='';
+
+  if(!data.length){ empty.style.display='block'; pgBar.style.display='none'; updateBadge(0); renderPagination(0,0); return; }
+  empty.style.display='none'; pgBar.style.display='flex';
+
+  const total=data.length, totalPg=Math.ceil(total/pageSize);
+  if(currentPage>totalPg) currentPage=totalPg;
+  const start=(currentPage-1)*pageSize, end=Math.min(start+pageSize,total);
+  const pageData=data.slice(start,end);
+
+  pageData.forEach(item=>{
+    const stokLama=parseInt(item['Stok Lama'])||0;
+    const stokBaru=parseInt(item['Stok Baru'])||0;
+    const hSI=formatRupiah(item['Harga Jual Saat Ini']);
+    const hT=formatRupiah(item['Harga Terbaru']);
+    const qc=stokBaru===0?'zero':stokBaru<5?'low':'';
+
+    const safeId=esc(String(item['Id Produk']||''));
+    const safeName=esc(String(item['Nama Produk']||''));
+    const safeVar=esc(String(item['Nama Variasi']||''));
+    const safeHR=esc(String(item['Harga Jual Saat Ini']||''));
+    const safeHB=esc(String(item['Harga Terbaru']||''));
+
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><span class="prod-id">${safeId}</span></td>
+      <td><div class="prod-name">${safeName}</div><div class="prod-var">${safeVar||'—'}</div></td>
+      <td><span class="prod-var">${safeVar||'—'}</span></td>
+      <td style="text-align:center"><span class="qty-pill">${stokLama}</span></td>
+      <td style="text-align:center"><span class="qty-pill ${qc}">${stokBaru}</span></td>
+      <td style="text-align:right"><span class="price-txt${hSI==='—'?' empty':''}">${hSI}</span></td>
+      <td style="text-align:right"><span class="price-txt${hT==='—'?' empty':''}">${hT}</span></td>
+      <td style="text-align:right">
+        <div class="action-group">
+          <button class="btn-icon btn-edit" data-id="${safeId}" data-nama="${safeName}" data-variasi="${safeVar}" data-stoklama="${stokLama}" data-stokbaru="${stokBaru}" data-harga="${safeHR}" data-hargabaru="${safeHB}" title="Edit">✏️</button>
+          <button class="btn-icon btn-hist" data-id="${safeId}" data-nama="${safeName}" title="Riwayat">🕐</button>
+          <button class="btn-icon btn-del" data-id="${safeId}" data-nama="${safeName}" title="Hapus">🗑️</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+
+    // Mobile card
+    const mc=document.createElement('div');
+    mc.className='mobile-card';
+    mc.innerHTML=`
+      <div class="mc-row"><span class="mc-label">ID</span><span class="mc-val" style="font-family:var(--mono);font-size:11px;color:var(--text-3)">${safeId}</span></div>
+      <div class="mc-row"><span class="mc-label">Nama</span><span class="mc-val">${safeName}</span></div>
+      <div class="mc-row"><span class="mc-label">Variasi</span><span class="mc-val" style="font-family:var(--mono);font-size:11px">${safeVar||'—'}</span></div>
+      <div class="mc-row"><span class="mc-label">Stok</span><span class="mc-val">${stokLama} → <b>${stokBaru}</b></span></div>
+      <div class="mc-row"><span class="mc-label">Harga</span><span class="mc-val" style="color:var(--blue-deep);font-family:var(--mono);font-size:11.5px">${hSI}</span></div>
+      <div class="mc-actions">
+        <button class="mc-btn mc-edit" onclick="editItem('${safeId}','${safeName}','${safeVar}','${stokLama}','${stokBaru}','${safeHR}','${safeHB}')">✏️ Edit</button>
+        <button class="mc-btn mc-hist" onclick="showProductHistory('${safeId}','${safeName}')">🕐</button>
+        <button class="mc-btn mc-del" onclick="deleteItem('${safeId}','${safeName}')">🗑️</button>
+      </div>`;
+    mobileList.appendChild(mc);
+  });
+
+  tbody.querySelectorAll('.btn-edit').forEach(b=>b.addEventListener('click',()=>editItem(b.dataset.id,b.dataset.nama,b.dataset.variasi,b.dataset.stoklama,b.dataset.stokbaru,b.dataset.harga,b.dataset.hargabaru)));
+  tbody.querySelectorAll('.btn-del').forEach(b=>b.addEventListener('click',()=>deleteItem(b.dataset.id,b.dataset.nama)));
+  tbody.querySelectorAll('.btn-hist').forEach(b=>b.addEventListener('click',()=>showProductHistory(b.dataset.id,b.dataset.nama)));
+
+  updateBadge(total);
+  renderPagination(total,totalPg);
+  document.getElementById('pagination-info').textContent=`Menampilkan ${start+1}–${end} dari ${total} data`;
+}
+
+function renderPagination(total,totalPg){
+  const ctrl=document.getElementById('pagination-controls');
+  ctrl.innerHTML='';
+  if(totalPg<=1) return;
+  const make=(label,page,disabled=false,isActive=false)=>{
+    const btn=document.createElement('button');
+    btn.className='pg-btn'+(isActive?' active':'');
+    btn.innerHTML=label; btn.disabled=disabled;
+    if(!disabled&&!isActive) btn.addEventListener('click',()=>{currentPage=page;renderTable(filteredData);});
+    return btn;
+  };
+  ctrl.appendChild(make('‹',currentPage-1,currentPage===1));
+  for(let i=1;i<=totalPg;i++){
+    if(i===1||i===totalPg||(i>=currentPage-1&&i<=currentPage+1)){
+      ctrl.appendChild(make(i,i,false,i===currentPage));
+    } else if(i===2||i===totalPg-1){
+      const s=document.createElement('span');s.className='pg-ellipsis';s.textContent='…';ctrl.appendChild(s);
+    }
+  }
+  ctrl.appendChild(make('›',currentPage+1,currentPage===totalPg));
+}
+
+/* ── STATS ── */
+function updateStats(data){
+  const totalUnit=data.reduce((s,d)=>s+(parseInt(d['Stok Lama'])||0)+(parseInt(d['Stok Baru'])||0),0);
+  const totalNilai=data.reduce((s,d)=>{
+    const h=parseInt(String(d['Harga Terbaru']||d['Harga Jual Saat Ini']||'0').replace(/[^\d]/g,''))||0;
+    const stok=(parseInt(d['Stok Lama'])||0)+(parseInt(d['Stok Baru'])||0);
+    return s+(h*stok);
+  },0);
+
+  document.getElementById('stat-total').textContent=data.length.toLocaleString('id-ID');
+  document.getElementById('stat-stok').textContent=totalUnit.toLocaleString('id-ID');
+  const miliar=totalNilai/1000000000, juta=totalNilai/1000000;
+  document.getElementById('stat-nilai').textContent=miliar>=1?`${miliar.toFixed(1)}M`:juta>=1?`${juta.toFixed(0)}jt`:`Rp${totalNilai.toLocaleString('id-ID')}`;
+}
+
+function updateBadge(n){ const b=document.getElementById('row-count-badge'); if(b) b.textContent=`${n} baris`; }
+
+/* ── DONUT CHART ── */
+function renderDonut(data){
+  if(!data||!data.length) return;
+  const sorted=[...data].sort((a,b)=>(parseInt(b['Stok Lama'])||0)-(parseInt(a['Stok Lama'])||0)).slice(0,7);
+  const palette=['#5ab2ff','#ff71ce','#8be9fd','#c792ea','#2a8cff','#ffaee0','#a78bfa'];
+  const ctx=document.getElementById('inventoryDonut').getContext('2d');
+  if(myChart) myChart.destroy();
+  myChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:sorted.map(d=>{const n=String(d['Nama Produk']||'');return n.length>14?n.slice(0,14)+'…':n;}),
+      datasets:[{
+        data:sorted.map(d=>parseInt(d['Stok Lama'])||0),
+        backgroundColor:palette,
+        borderWidth:3, borderColor:'rgba(255,255,255,0.85)',
+        hoverBorderColor:'rgba(255,255,255,1)'
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'78%',
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,font:{size:10,family:"'JetBrains Mono'"},color:'#6090c0',padding:10}},
+        tooltip:{
+          backgroundColor:'rgba(255,255,255,0.92)',titleColor:'#0a2240',bodyColor:'#1e4a78',
+          borderColor:'rgba(90,178,255,0.40)',borderWidth:1,cornerRadius:14,
+          titleFont:{family:"'Outfit'",weight:'700'},bodyFont:{family:"'JetBrains Mono'"}
+        }
+      }
+    }
+  });
+}
+
+/* ── FORM TAMBAH ── */
+document.getElementById('form-tambah').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const data=Object.fromEntries(fd.entries());
+  data['Stok Lama']=data['Stok Lama']||'0';
+  data['Stok Baru']=data['Stok Baru']||'0';
+  data['Harga Jual Saat Ini']=(data['Harga Jual Saat Ini']||'0').replace(/\D/g,'');
+  data['Harga Terbaru']=(data['Harga Terbaru']||'0').replace(/\D/g,'');
+  if(!data['Id Produk']||!data['Nama Produk']){
+    Swal.fire({icon:'warning',title:'Field Kosong',text:'ID dan Nama Produk wajib diisi.',background:'rgba(255,255,255,0.9)',backdrop:'rgba(10,34,64,0.45)'});
+    return;
+  }
+  Swal.fire({title:'Menyimpan…',didOpen:()=>Swal.showLoading(),allowOutsideClick:false,background:'rgba(255,255,255,0.9)'});
+  try {
+    const res=await sheetdbInsert(data);
+    if(res.created>0){
+      pushHistory({
+        produk:data['Nama Produk'], tipe:'add',
+        stokLama:'—', stokBaru:data['Stok Baru'],
+        hargaLama:'—', hargaBaru:formatRupiah(data['Harga Terbaru']),
+        editor:CURRENT_USER, waktu:nowStr()
+      });
+      Swal.fire({icon:'success',title:'Tersimpan!',timer:1500,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+      e.target.reset(); closeModal('modal-tambah'); fetchData();
+    }
+  } catch(err){ Swal.fire({icon:'error',title:'Gagal',text:err.message,background:'rgba(255,255,255,0.9)'}); }
+});
+
+/* ── EDIT ITEM ── */
+function editItem(id,nama,variasi,stokLama,stokBaru,hargaSaatIni,hargaTerbaru){
+  stokLama=parseInt(stokLama)||0;
+  const hargaFix=parseInt(String(hargaSaatIni||'').replace(/\D/g,''))||'';
+  document.getElementById('e-id').value=id;
+  document.getElementById('e-id-display').value=id;
+  document.getElementById('e-nama').value=nama||'';
+  document.getElementById('e-variasi').value=variasi||'';
+  document.getElementById('e-stok-lama').value=stokLama;
+  document.getElementById('e-stok').value='';
+  document.getElementById('e-harga').value=hargaFix?'Rp. '+hargaFix.toLocaleString('id-ID'):'';
+  document.getElementById('e-harga-baru').value='';
+  openModal('modal-edit');
+}
+
+document.getElementById('form-edit').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id=document.getElementById('e-id').value;
+  const prodNama=document.getElementById('e-nama').value;
+  let stokLama=parseInt(document.getElementById('e-stok-lama').value)||0;
+  let hargaLama=document.getElementById('e-harga').value.replace(/\D/g,'');
+  let stokInput=document.getElementById('e-stok').value.trim();
+  let hargaInput=document.getElementById('e-harga-baru').value.replace(/\D/g,'').trim();
+
+  let stokLamaFinal=stokLama;
+  let stokBaruFinal=parseInt(allData.find(d=>d['Id Produk']===id)?.['Stok Baru'])||0;
+  if(stokInput!==''){
+    stokBaruFinal=parseInt(stokInput)||0;
+    stokLamaFinal=stokLama+stokBaruFinal;
+  }
+
+  const hargaLamaDB=parseInt(String(allData.find(d=>d['Id Produk']===id)?.['Harga Jual Saat Ini']||'0').replace(/\D/g,''))||0;
+  const hargaBaruDB=parseInt(String(allData.find(d=>d['Id Produk']===id)?.['Harga Terbaru']||'0').replace(/\D/g,''))||0;
+  let hargaSaatIniFinal=hargaLamaDB;
+  let hargaTerbaruFinal=hargaBaruDB;
+  if(hargaInput!==''){
+    hargaSaatIniFinal=hargaBaruDB||hargaLamaDB;
+    hargaTerbaruFinal=parseInt(hargaInput)||0;
+  }
+
+  const patchData={
+    'Nama Produk':document.getElementById('e-nama').value,
+    'Nama Variasi':document.getElementById('e-variasi').value,
+    'Stok Lama':stokLamaFinal,
+    'Stok Baru':stokBaruFinal,
+    'Harga Jual Saat Ini':hargaSaatIniFinal,
+    'Harga Terbaru':hargaTerbaruFinal
+  };
+
+  Swal.fire({title:'Menyimpan…',didOpen:()=>Swal.showLoading(),allowOutsideClick:false,background:'rgba(255,255,255,0.9)'});
+  try {
+    await sheetdbPatch('Id Produk',id,patchData);
+
+    // Log history
+    const changes=[];
+    if(stokInput!=='') changes.push(`stok: ${stokLama}→${stokBaruFinal}`);
+    if(hargaInput!=='') changes.push(`harga: ${formatRupiah(String(hargaSaatIniFinal))}→${formatRupiah(String(hargaTerbaruFinal))}`);
+
+    pushHistory({
+      produk:prodNama, tipe: stokInput!==''&&hargaInput!==''?'edit':stokInput!==''?'stock':'price',
+      stokLama: stokInput!==''?stokLama:'—',
+      stokBaru: stokInput!==''?stokBaruFinal:'—',
+      hargaLama: hargaInput!==''?formatRupiah(String(hargaSaatIniFinal)):'—',
+      hargaBaru: hargaInput!==''?formatRupiah(String(hargaTerbaruFinal)):'—',
+      editor:CURRENT_USER, waktu:nowStr(), produkId:id
+    });
+
+    Swal.fire({icon:'success',title:'Berhasil Diperbarui!',timer:1500,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+    closeModal('modal-edit'); fetchData();
+  } catch(err){ Swal.fire({icon:'error',title:'Gagal',text:err.message,background:'rgba(255,255,255,0.9)'}); }
+});
+
+/* ── DELETE ── */
+async function deleteItem(id,nama){
+  const result=await Swal.fire({
+    title:'Hapus Produk?',
+    html:`<p style="font-size:14px;color:#6090c0">Produk <b style="color:#0a2240">${nama}</b> akan dihapus permanen.</p>`,
+    icon:'warning', showCancelButton:true,
+    confirmButtonText:'Ya, Hapus', cancelButtonText:'Batal',
+    confirmButtonColor:'#e02060', cancelButtonColor:'#5ab2ff',
+    background:'rgba(255,255,255,0.95)',
+    backdrop:'rgba(10,34,64,0.45)'
+  });
+  if(!result.isConfirmed) return;
+  Swal.fire({title:'Menghapus…',didOpen:()=>Swal.showLoading(),allowOutsideClick:false,background:'rgba(255,255,255,0.9)'});
+  try {
+    await sheetdbDelete('Id Produk',id);
+    pushHistory({produk:nama, tipe:'delete', stokLama:'—',stokBaru:'—',hargaLama:'—',hargaBaru:'—', editor:CURRENT_USER, waktu:nowStr(), produkId:id});
+    Swal.fire({icon:'success',title:'Dihapus!',timer:1200,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+    fetchData();
+  } catch(err){ Swal.fire({icon:'error',title:'Gagal',text:err.message,background:'rgba(255,255,255,0.9)'}); }
+}
+
+/* ═══════════════════════════════════════
+   HISTORY RENDER
+═══════════════════════════════════════ */
+const typeConfig={
+  edit:   {label:'Edit',cls:'badge-edit',line:'line-edit',icon:'✏️',iconBg:'rgba(90,178,255,0.15)'},
+  stock:  {label:'Stok',cls:'badge-stock',line:'line-stock',icon:'📦',iconBg:'rgba(34,197,94,0.12)'},
+  price:  {label:'Harga',cls:'badge-price',line:'line-price',icon:'💰',iconBg:'rgba(255,113,206,0.12)'},
+  add:    {label:'Baru',cls:'badge-add',line:'line-add',icon:'✨',iconBg:'rgba(139,233,253,0.18)'},
+  delete: {label:'Hapus',cls:'badge-delete',line:'line-delete',icon:'🗑️',iconBg:'rgba(239,68,68,0.10)'}
+};
+
+function renderHistoryList(){
+  const list=document.getElementById('history-list');
+  const empty=document.getElementById('history-empty');
+  const countBadge=document.getElementById('history-count-badge');
+  const q=(document.getElementById('searchHistory')?.value||'').toLowerCase();
+  const typeFilter=document.getElementById('filterHistory')?.value||'all';
+
+  let items=historyLog.filter(h=>{
+    const matchQ=!q||String(h.produk||'').toLowerCase().includes(q);
+    const matchT=typeFilter==='all'||h.tipe===typeFilter;
+    return matchQ&&matchT;
+  });
+
+  countBadge.textContent=`${historyLog.length} entri`;
+
+  if(!items.length){
+    list.innerHTML='';
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+
+  list.innerHTML=items.slice(0,50).map(h=>{
+    const cfg=typeConfig[h.tipe]||typeConfig.edit;
+    const showStok=h.stokLama!=='—'&&h.stokBaru!=='—';
+    const showHarga=h.hargaLama!=='—'&&h.hargaBaru!=='—';
+    return `
+    <div class="history-item">
+      <div class="history-line ${cfg.line}"></div>
+      <div class="history-icon" style="background:${cfg.iconBg}">${cfg.icon}</div>
+      <div class="history-content">
+        <div class="history-name">${esc(h.produk||'')}</div>
+        <div class="history-detail">
+          <span class="change-badge ${cfg.cls}">${cfg.label}</span>
+          ${showStok?`<span class="val-old">${h.stokLama}</span><span class="change-arrow">→</span><span class="val-new">${h.stokBaru} unit</span>`:''}
+          ${showHarga?`<span class="val-old">${h.hargaLama}</span><span class="change-arrow">→</span><span class="val-new">${h.hargaBaru}</span>`:''}
+        </div>
+        <div class="history-meta">
+          <span class="history-time">🕐 ${h.waktu}</span>
+          <span class="history-user">👤 ${esc(h.editor||'')}</span>
+          ${h.tipe!=='delete'&&h.tipe!=='add'?`<button class="btn-undo" onclick="undoChange(${h.id})">↩ Undo</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showProductHistory(id, nama){
+  const items=historyLog.filter(h=>h.produkId===id||String(h.produk).toLowerCase()===String(nama).toLowerCase());
+  document.getElementById('history-modal-sub').textContent=`${nama} — ${items.length} perubahan tercatat`;
+  const tl=document.getElementById('history-modal-timeline');
+  if(!items.length){
+    tl.innerHTML='<p style="color:var(--text-3);text-align:center;padding:20px">Belum ada riwayat untuk produk ini.</p>';
+  } else {
+    tl.innerHTML=items.map(h=>{
+      const cfg=typeConfig[h.tipe]||typeConfig.edit;
+      return `
+      <div class="hm-item">
+        <div class="hm-dot ${h.tipe==='price'?'dot-pink':h.tipe==='stock'?'dot-green':'dot-blue'}"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="change-badge ${cfg.cls}">${cfg.label}</span>
+            <span style="font-size:10.5px;font-family:var(--mono);color:var(--text-3)">${h.waktu}</span>
+          </div>
+          ${h.stokLama!=='—'?`<div style="font-size:12px;color:var(--text-2)">Stok: <span class="val-old">${h.stokLama}</span> → <span class="val-new">${h.stokBaru}</span></div>`:''}
+          ${h.hargaLama!=='—'?`<div style="font-size:12px;color:var(--text-2)">Harga: <span class="val-old">${h.hargaLama}</span> → <span class="val-new">${h.hargaBaru}</span></div>`:''}
+          <div style="font-size:10.5px;color:var(--text-3);margin-top:4px">Editor: ${esc(h.editor||'')}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  openModal('modal-history');
+}
+
+function undoChange(historyId){
+  Swal.fire({
+    title:'Undo Perubahan?',
+    html:'<p style="font-size:13px;color:#6090c0">Fitur undo akan mengembalikan data ke state sebelumnya. Pastikan data sudah benar.</p>',
+    icon:'question', showCancelButton:true,
+    confirmButtonText:'Ya, Undo', cancelButtonText:'Batal',
+    confirmButtonColor:'#ff71ce', cancelButtonColor:'#5ab2ff',
+    background:'rgba(255,255,255,0.95)',backdrop:'rgba(10,34,64,0.45)'
+  }).then(r=>{
+    if(r.isConfirmed){
+      Swal.fire({icon:'info',title:'Undo Dicatat',text:'Tindakan undo telah direkam. Reload data dari server untuk memperbarui.',timer:2000,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+    }
+  });
+}
+
+function exportHistoryCSV(){
+  if(!historyLog.length){ Swal.fire({icon:'info',title:'Tidak Ada Data',text:'Belum ada riwayat untuk diekspor.',background:'rgba(255,255,255,0.9)'}); return; }
+  const rows=[['Produk','Tipe','Stok Lama','Stok Baru','Harga Lama','Harga Baru','Editor','Waktu'],...historyLog.map(h=>[h.produk,h.tipe,h.stokLama,h.stokBaru,h.hargaLama,h.hargaBaru,h.editor,h.waktu])];
+  const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`riwayat_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function flashNotif(){
+  const dot=document.getElementById('notifDot');
+  if(dot){ dot.style.display='block'; }
+}
+document.getElementById('notifBtn').addEventListener('click',()=>{
+  const dot=document.getElementById('notifDot');
+  if(dot) dot.style.display='none';
+  document.getElementById('history-section').scrollIntoView({behavior:'smooth'});
+});
+
+/* ── HELPERS ── */
+function esc(s){ const d=document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
+function formatRupiah(val){
+  if(!val||val===''||val==='-'||val==='0') return '—';
+  const n=parseInt(String(val).replace(/[^\d]/g,''));
+  if(!n) return '—';
+  return 'Rp '+n.toLocaleString('id-ID');
+}
+function nowStr(){
+  const now=new Date();
+  return now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})+' '+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+function showLoading(v){ document.getElementById('loading-state').style.display=v?'flex':'none'; }
+
+/* ── MODAL ── */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-close,[data-close]').forEach(btn=>{
+  btn.addEventListener('click',()=>closeModal(btn.dataset.close||btn.closest('.modal-overlay').id));
+});
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(overlay.id); });
+});
+
+/* ── SIDEBAR ── */
+document.getElementById('toggleSidebar').addEventListener('click',()=>{
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('mobile-overlay');
+  if(window.innerWidth<=900){
+    sb.classList.toggle('open');
+    ov.classList.toggle('show');
+  } else {
+    sb.classList.toggle('closed');
+  }
+});
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mobile-overlay').classList.remove('show');
+}
+
+/* ── FILTERS ── */
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter=chip.dataset.filter;
+    currentPage=1;
+    applyFilters();
+  });
+});
+document.getElementById('searchBar').addEventListener('input',()=>{ currentPage=1; applyFilters(); });
+document.getElementById('perpage-select').addEventListener('change',e=>{ pageSize=parseInt(e.target.value); currentPage=1; renderTable(filteredData); });
+
+/* ── HISTORY CONTROLS ── */
+document.getElementById('searchHistory').addEventListener('input',renderHistoryList);
+document.getElementById('filterHistory').addEventListener('change',renderHistoryList);
+
+/* ── ADD PRODUCT BUTTON ── */
+document.getElementById('btn-open-tambah').addEventListener('click',()=>{ generateId(); openModal('modal-tambah'); });
+
+/* ── THEME ── */
+function applyTheme(btn){
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const t=btn.dataset.theme;
+  const root=document.documentElement;
+  if(t==='ocean'){
+    document.body.style.background='linear-gradient(135deg,#0a1628 0%,#0d2040 40%,#0a3050 100%)';
+    root.style.setProperty('--text','#e0f0ff');root.style.setProperty('--text-2','#90c0e8');root.style.setProperty('--text-3','#4070a0');
+    root.style.setProperty('--white-glass','rgba(10,40,80,0.55)');root.style.setProperty('--border-glass','rgba(20,100,180,0.40)');
+    root.style.setProperty('--shadow-md','0 8px 32px rgba(0,0,0,0.35)');
+  } else if(t==='dusk'){
+    document.body.style.background='linear-gradient(135deg,#1a0a2e 0%,#2e1050 40%,#3a1060 100%)';
+    root.style.setProperty('--text','#f0e0ff');root.style.setProperty('--text-2','#c0a0e0');root.style.setProperty('--text-3','#8060a0');
+    root.style.setProperty('--white-glass','rgba(40,10,80,0.50)');root.style.setProperty('--border-glass','rgba(150,80,220,0.35)');
+    root.style.setProperty('--blue','#c792ea');root.style.setProperty('--blue-deep','#a060d0');
+  } else if(t==='dark'){
+    document.body.style.background='linear-gradient(135deg,#06080e 0%,#0c1220 40%,#080e1a 100%)';
+    root.style.setProperty('--text','#e0eeff');root.style.setProperty('--text-2','#80a8d8');root.style.setProperty('--text-3','#3060a0');
+    root.style.setProperty('--white-glass','rgba(6,14,30,0.65)');root.style.setProperty('--border-glass','rgba(40,100,200,0.30)');
+    root.style.setProperty('--shadow-md','0 8px 32px rgba(0,0,0,0.50)');
+  } else {
+    document.body.style.background='linear-gradient(135deg,#c8e6ff 0%,#ddf0ff 30%,#ffe8f8 65%,#e8d8ff 100%)';
+    root.style.setProperty('--text','#0a2240');root.style.setProperty('--text-2','#1e4a78');root.style.setProperty('--text-3','#6090c0');
+    root.style.setProperty('--white-glass','rgba(255,255,255,0.55)');root.style.setProperty('--border-glass','rgba(255,255,255,0.70)');
+    root.style.setProperty('--blue','#5ab2ff');root.style.setProperty('--blue-deep','#2a8cff');
+    root.style.setProperty('--shadow-md','0 8px 32px rgba(42,140,255,0.14),0 2px 8px rgba(0,0,0,0.06)');
+  }
+}
+
+/* ── INIT ── */
+loadHistory();
+renderHistoryList();
+fetchData();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Intan Mutiara – Liquid Glass Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   LIQUID GLASS UI — DESIGN TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --bg-base:      #ddeeff;
+  --bg-mid:       #e8f4ff;
+  --blue:         #5ab2ff;
+  --blue-deep:    #2a8cff;
+  --cyan:         #8be9fd;
+  --pink:         #ff71ce;
+  --pink-soft:    #ffaee0;
+  --purple:       #c792ea;
+  --white-glass:  rgba(255,255,255,0.55);
+  --white-glass2: rgba(255,255,255,0.35);
+  --white-glass3: rgba(255,255,255,0.18);
+  --border-glass: rgba(255,255,255,0.70);
+  --border-glow:  rgba(90,178,255,0.45);
+  --shadow-lg:    0 20px 60px rgba(42,140,255,0.18), 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-md:    0 8px 32px rgba(42,140,255,0.14), 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-sm:    0 4px 16px rgba(42,140,255,0.10);
+  --r:            20px;
+  --r-lg:         28px;
+  --r-xl:         36px;
+  --font:         'Outfit', sans-serif;
+  --mono:         'JetBrains Mono', monospace;
+  --sidebar-w:    280px;
+  --text:         #0a2240;
+  --text-2:       #1e4a78;
+  --text-3:       #6090c0;
+  --glow-blue:    0 0 20px rgba(90,178,255,0.55), 0 0 40px rgba(90,178,255,0.25);
+  --glow-pink:    0 0 20px rgba(255,113,206,0.50), 0 0 40px rgba(255,113,206,0.22);
+  --glow-cyan:    0 0 16px rgba(139,233,253,0.50);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body {
+  font-family: var(--font);
+  background: linear-gradient(135deg, #c8e6ff 0%, #ddf0ff 30%, #ffe8f8 65%, #e8d8ff 100%);
+  min-height: 100vh;
+  display: flex;
+  color: var(--text);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── ANIMATED BACKGROUND PARTICLES ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 10% 20%, rgba(90,178,255,0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 400px at 85% 10%, rgba(255,113,206,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 500px at 50% 85%, rgba(199,146,234,0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 5% 80%, rgba(139,233,253,0.15) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: bgShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgShift {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: .85; transform: scale(1.04); }
+}
+
+/* Floating orbs */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 15s ease-in-out infinite alternate;
+}
+.orb-1 { width: 350px; height: 350px; background: rgba(90,178,255,0.22); top: -80px; left: -80px; animation-delay: 0s; }
+.orb-2 { width: 280px; height: 280px; background: rgba(255,113,206,0.20); top: 40%; right: -60px; animation-delay: -5s; }
+.orb-3 { width: 200px; height: 200px; background: rgba(139,233,253,0.18); bottom: 80px; left: 30%; animation-delay: -9s; }
+.orb-4 { width: 160px; height: 160px; background: rgba(199,146,234,0.22); top: 60%; left: 10%; animation-delay: -3s; }
+
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(30px,-20px) scale(1.05); }
+  100% { transform: translate(-15px,25px) scale(.96); }
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR — LIQUID GLASS
+═══════════════════════════════════════════════════ */
+aside.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.62) 0%, rgba(220,240,255,0.48) 50%, rgba(255,220,245,0.40) 100%);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-right: 1.5px solid var(--border-glass);
+  box-shadow: 4px 0 40px rgba(90,178,255,0.12), inset -1px 0 0 rgba(255,255,255,0.8);
+  z-index: 1000;
+  transition: width .35s cubic-bezier(.4,0,.2,1), left .35s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+
+aside.sidebar.closed { width: 80px; }
+aside.sidebar.closed .brand h1,
+aside.sidebar.closed .brand p,
+aside.sidebar.closed .nav-text,
+aside.sidebar.closed .section-label,
+aside.sidebar.closed .theme-label-text { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; }
+aside.sidebar.closed nav a { justify-content: center; padding: 0; width: 52px; margin: 0 auto; }
+aside.sidebar.closed .nav-icon { margin: 0; }
+aside.sidebar.closed .theme-grid { flex-direction: column; align-items: center; }
+
+.toggle-sidebar {
+  position: absolute; top: 24px; right: 14px;
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+  border: none; color: #fff; font-size: 17px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--glow-blue);
+  transition: all .25s;
+  z-index: 10;
+}
+.toggle-sidebar:hover { transform: rotate(90deg) scale(1.1); }
+
+.brand { position: relative; z-index: 2; margin-bottom: 40px; padding-left: 4px; }
+.brand h1 {
+  font-size: 22px; font-weight: 800;
+  background: linear-gradient(90deg, var(--blue-deep), var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.1; letter-spacing: -0.5px;
+  transition: opacity .25s;
+}
+.brand p {
+  margin-top: 6px; font-size: 9.5px; letter-spacing: 3.5px;
+  text-transform: uppercase; color: var(--text-3); font-family: var(--mono);
+  transition: opacity .25s;
+}
+
+nav { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
+nav a {
+  height: 52px; display: flex; align-items: center; gap: 14px;
+  padding: 0 16px; border-radius: 16px;
+  text-decoration: none; color: var(--text-2);
+  font-weight: 600; font-size: 14.5px;
+  position: relative; overflow: hidden;
+  transition: all .28s cubic-bezier(.4,0,.2,1);
+}
+nav a.active {
+  background: linear-gradient(120deg, rgba(90,178,255,0.25), rgba(255,113,206,0.15));
+  color: var(--blue-deep);
+  border: 1.5px solid rgba(90,178,255,0.45);
+  box-shadow: 0 6px 24px rgba(90,178,255,0.20), inset 0 1px 0 rgba(255,255,255,0.7);
+}
+nav a:hover:not(.active) {
+  background: rgba(255,255,255,0.55);
+  color: var(--blue-deep);
+  transform: translateX(5px);
+  box-shadow: var(--shadow-sm);
+}
+nav a.active::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--blue), var(--pink));
+  box-shadow: var(--glow-blue);
+}
+.nav-icon { font-size: 20px; min-width: 24px; display: flex; align-items: center; justify-content: center; transition: transform .2s; }
+nav a:hover .nav-icon { transform: scale(1.15) rotate(-6deg); }
+.nav-text { transition: opacity .25s; }
+
+.nav-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(90,178,255,0.3), transparent); margin: 16px 0; }
+
+.section-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-3); font-family: var(--mono); margin-bottom: 12px; }
+.theme-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-btn {
+  width: 28px; height: 28px; border-radius: 10px;
+  border: 2px solid transparent; cursor: pointer;
+  transition: all .2s;
+}
+.theme-btn:hover { transform: scale(1.15); }
+.theme-btn.active { border-color: white; box-shadow: 0 0 0 2px rgba(90,178,255,0.6); }
+
+/* ═══════════════════════════════════════════════════
+   MAIN WRAP
+═══════════════════════════════════════════════════ */
+.main-wrap {
+  margin-left: var(--sidebar-w);
+  width: calc(100% - var(--sidebar-w));
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  transition: margin-left .35s cubic-bezier(.4,0,.2,1), width .35s;
+  position: relative; z-index: 1;
+}
+aside.sidebar.closed ~ .main-wrap { margin-left: 80px; width: calc(100% - 80px); }
+
+/* ═══════════════════════════════════════════════════
+   TOPBAR — FLOATING GLASS
+═══════════════════════════════════════════════════ */
+header.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px;
+  background: rgba(255,255,255,0.48);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1.5px solid var(--border-glass);
+  box-shadow: 0 4px 20px rgba(90,178,255,0.10);
+  position: sticky; top: 0; z-index: 900;
+  gap: 16px;
+}
+.topbar-left { display: flex; flex-direction: column; gap: 2px; }
+.page-title { font-size: 1.15rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+.page-sub { font-size: 9.5px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-3); font-family: var(--mono); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.search-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.search-wrap svg { position: absolute; left: 14px; color: var(--text-3); }
+.search-wrap input {
+  width: 260px; height: 42px;
+  padding: 0 16px 0 40px;
+  background: rgba(255,255,255,0.60);
+  border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 14px; outline: none;
+  font-family: var(--font); font-size: 13.5px; color: var(--text);
+  backdrop-filter: blur(10px);
+  transition: all .25s;
+  box-shadow: 0 2px 12px rgba(90,178,255,0.08);
+}
+.search-wrap input:focus {
+  border-color: rgba(90,178,255,0.60);
+  box-shadow: 0 0 0 3px rgba(90,178,255,0.15), var(--glow-blue);
+  background: rgba(255,255,255,0.80);
+}
+.search-wrap input::placeholder { color: var(--text-3); }
+
+.btn-add {
+  height: 42px; padding: 0 20px;
+  background: linear-gradient(135deg, var(--blue), var(--pink));
+  border: none; border-radius: 14px;
+  color: #fff; font-family: var(--font); font-size: 13.5px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(90,178,255,0.35), 0 2px 8px rgba(255,113,206,0.25);
+  transition: all .25s;
+  position: relative; overflow: hidden;
+}
+.btn-add::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  pointer-events: none;
+}
+.btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(90,178,255,0.45), 0 4px 12px rgba(255,113,206,0.35); }
+.btn-add:active { transform: translateY(0); }
+
+/* Notification badge */
+.notif-btn {
+  position: relative; width: 42px; height: 42px;
+  background: rgba(255,255,255,0.60); border: 1.5px solid var(--border-glass);
+  border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: all .2s;
+  box-shadow: var(--shadow-sm);
+}
+.notif-btn:hover { background: rgba(255,255,255,0.85); box-shadow: var(--shadow-md); }
+.notif-dot {
+  position: absolute; top: 8px; right: 8px; width: 8px; height: 8px;
+  background: var(--pink); border-radius: 50%;
+  box-shadow: var(--glow-pink);
+  animation: pulse-dot 2s ease infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { transform: scale(1); box-shadow: var(--glow-pink); }
+  50% { transform: scale(1.3); box-shadow: 0 0 14px rgba(255,113,206,0.8); }
+}
+
+.user-bubble {
+  width: 42px; height: 42px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: #fff;
+  box-shadow: var(--glow-blue);
+  cursor: pointer; transition: all .2s;
+}
+.user-bubble:hover { transform: scale(1.05); }
+
+/* ═══════════════════════════════════════════════════
+   CONTENT AREA
+═══════════════════════════════════════════════════ */
+main.content {
+  padding: 28px;
+  display: flex; flex-direction: column; gap: 24px;
+  flex: 1;
+}
+
+/* ── ANALYTICS ROW ── */
+.analytics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 2fr;
+  gap: 18px;
+}
+
+/* ── GLASS CARD ── */
+.glass-card {
+  background: var(--white-glass);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.9);
+  position: relative; overflow: hidden;
+  transition: transform .28s cubic-bezier(.4,0,.2,1), box-shadow .28s;
+}
+.glass-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+  pointer-events: none;
+}
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.stat-card { padding: 24px; }
+.stat-card .stat-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 16px;
+}
+.stat-card .stat-label {
+  font-size: 9.5px; font-family: var(--mono); letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--text-3); margin-bottom: 8px;
+}
+.stat-card .stat-value {
+  font-size: 2.8rem; font-weight: 800;
+  letter-spacing: -2px; line-height: 1;
+  background: linear-gradient(135deg, var(--text), var(--blue-deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.stat-card.pink .stat-value {
+  background: linear-gradient(135deg, #d444a8, var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card.cyan .stat-value {
+  background: linear-gradient(135deg, #0090cc, var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card.purple .stat-value {
+  background: linear-gradient(135deg, #8040b8, var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-card .stat-sub { font-size: 11.5px; color: var(--text-3); font-weight: 400; }
+
+.icon-blue   { background: linear-gradient(135deg, rgba(90,178,255,0.25), rgba(90,178,255,0.10)); }
+.icon-pink   { background: linear-gradient(135deg, rgba(255,113,206,0.25), rgba(255,113,206,0.10)); }
+.icon-cyan   { background: linear-gradient(135deg, rgba(139,233,253,0.30), rgba(139,233,253,0.12)); }
+.icon-purple { background: linear-gradient(135deg, rgba(199,146,234,0.25), rgba(199,146,234,0.10)); }
+
+/* ── CHART CARD ── */
+.chart-card { padding: 22px; }
+.card-title { font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 14px; }
+.chart-outer { position: relative; height: 200px; display: flex; justify-content: center; align-items: center; }
+#inventoryDonut { width: 100% !important; height: 100% !important; }
+
+/* ═══════════════════════════════════════════════════
+   TABLE SECTION — GLASS PANEL
+═══════════════════════════════════════════════════ */
+section.table-section {
+  background: var(--white-glass);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.9);
+  overflow: hidden;
+  animation: fadeUp .5s ease both;
+}
+
+.table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 26px;
+  border-bottom: 1px solid rgba(255,255,255,0.60);
+  background: rgba(255,255,255,0.30);
+  flex-wrap: wrap; gap: 12px;
+}
+.table-header h2 { font-size: 16px; font-weight: 800; color: var(--text); }
+.glass-badge {
+  background: linear-gradient(135deg, rgba(90,178,255,0.20), rgba(255,113,206,0.15));
+  border: 1px solid rgba(90,178,255,0.35);
+  color: var(--blue-deep); font-size: 10.5px; font-family: var(--mono);
+  font-weight: 600; padding: 5px 14px; border-radius: 99px;
+  letter-spacing: .06em;
+}
+
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 26px;
+  border-bottom: 1px solid rgba(255,255,255,0.50);
+  background: rgba(255,255,255,0.20);
+  flex-wrap: wrap;
+}
+.filter-label { font-size: 9.5px; font-family: var(--mono); color: var(--text-3); letter-spacing: 2px; text-transform: uppercase; margin-right: 4px; white-space: nowrap; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 99px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.75);
+  font-family: var(--font); font-size: 12.5px; font-weight: 600;
+  color: var(--text-2); cursor: pointer; white-space: nowrap;
+  transition: all .2s;
+  backdrop-filter: blur(8px);
+}
+.filter-chip:hover { border-color: rgba(90,178,255,0.50); color: var(--blue-deep); background: rgba(255,255,255,0.75); }
+.filter-chip.active {
+  background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 16px rgba(90,178,255,0.35);
+}
+.chip-count { font-size: 10px; background: rgba(255,255,255,0.25); border-radius: 99px; padding: 1px 7px; }
+
+/* TABLE */
+.table-scroll { width: 100%; overflow-x: auto; }
+table { min-width: 1050px; width: 100%; border-collapse: collapse; text-align: left; }
+thead th {
+  padding: 13px 18px; font-size: 9.5px; font-family: var(--mono); font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--text-3);
+  background: rgba(220,240,255,0.30);
+  border-bottom: 1px solid rgba(255,255,255,0.60);
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid rgba(255,255,255,0.45); transition: background .15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(90,178,255,0.06); }
+tbody td { padding: 12px 16px; vertical-align: middle; }
+
+.prod-id { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); letter-spacing: .06em; }
+.prod-name { font-weight: 700; font-size: 13.5px; color: var(--text); }
+.prod-var { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); letter-spacing: .04em; margin-top: 2px; }
+
+.qty-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 48px; padding: 5px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; font-family: var(--mono);
+  background: rgba(90,178,255,0.12);
+  border: 1px solid rgba(90,178,255,0.30);
+  color: var(--blue-deep);
+}
+.qty-pill.low { background: rgba(255,180,0,0.12); border-color: rgba(255,180,0,0.30); color: #b87700; }
+.qty-pill.zero { background: rgba(255,80,120,0.12); border-color: rgba(255,80,120,0.30); color: #cc2244; }
+
+.price-txt { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--blue-deep); }
+.price-txt.empty { color: var(--text-3); }
+
+.action-group { display: flex; gap: 7px; justify-content: flex-end; }
+.btn-icon {
+  width: 34px; height: 34px; border-radius: 11px; border: 1.5px solid;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer;
+  background: rgba(255,255,255,0.55); backdrop-filter: blur(8px);
+  transition: all .18s;
+}
+.btn-edit { border-color: rgba(90,178,255,0.45); color: var(--blue-deep); }
+.btn-edit:hover { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); transform: scale(1.08); box-shadow: var(--glow-blue); }
+.btn-del  { border-color: rgba(255,80,120,0.40); color: #cc2244; }
+.btn-del:hover  { background: #e02060; color: #fff; border-color: #e02060; transform: scale(1.08); box-shadow: var(--glow-pink); }
+.btn-hist { border-color: rgba(199,146,234,0.45); color: #8040b8; }
+.btn-hist:hover { background: var(--purple); color: #fff; border-color: var(--purple); transform: scale(1.08); box-shadow: 0 0 12px rgba(199,146,234,0.55); }
+
+/* PAGINATION */
+.pagination-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 26px;
+  border-top: 1px solid rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.20);
+  flex-wrap: wrap; gap: 10px;
+}
+.pagination-info { font-size: 11px; font-family: var(--mono); color: var(--text-3); }
+.pagination-controls { display: flex; align-items: center; gap: 5px; }
+.pg-btn {
+  width: 32px; height: 32px; border-radius: 10px;
+  border: 1.5px solid rgba(255,255,255,0.70);
+  background: rgba(255,255,255,0.55); backdrop-filter: blur(8px);
+  color: var(--text-2); font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+  cursor: pointer; transition: all .18s; display: flex; align-items: center; justify-content: center;
+}
+.pg-btn:hover:not(:disabled) { border-color: rgba(90,178,255,0.55); color: var(--blue-deep); background: rgba(255,255,255,0.80); }
+.pg-btn.active { background: linear-gradient(135deg, var(--blue), var(--blue-deep)); border-color: transparent; color: #fff; box-shadow: 0 3px 12px rgba(90,178,255,0.35); }
+.pg-btn:disabled { opacity: .35; cursor: not-allowed; }
+.pg-ellipsis { color: var(--text-3); font-size: 11.5px; padding: 0 3px; }
+.perpage-select {
+  padding: 5px 10px; border: 1.5px solid rgba(255,255,255,0.70);
+  border-radius: 10px; background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(8px);
+  font-family: var(--mono); font-size: 11.5px; color: var(--text-2);
+  cursor: pointer; outline: none;
+}
+.perpage-select:focus { border-color: rgba(90,178,255,0.55); }
+
+/* LOADING / EMPTY */
+#loading-state { padding: 4rem; display: flex; justify-content: center; gap: 8px; align-items: center; }
+.dot { width: 9px; height: 9px; border-radius: 50%; animation: dotBounce .8s ease infinite; }
+.dot-1 { background: var(--blue); animation-delay: 0s; }
+.dot-2 { background: var(--pink); animation-delay: .15s; }
+.dot-3 { background: var(--purple); animation-delay: .3s; }
+#empty-state { display: none; padding: 4rem; text-align: center; color: var(--text-3); font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════
+   HISTORY SECTION — RIWAYAT PERUBAHAN
+═══════════════════════════════════════════════════ */
+.history-section { }
+
+.history-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 26px;
+  border-bottom: 1px solid rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.25);
+  flex-wrap: wrap; gap: 12px;
+}
+.history-header h2 { font-size: 16px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.history-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.search-history {
+  height: 36px; padding: 0 14px; width: 220px;
+  background: rgba(255,255,255,0.60); border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 12px; outline: none; font-family: var(--font); font-size: 12.5px; color: var(--text);
+  transition: all .2s;
+}
+.search-history:focus { border-color: rgba(90,178,255,0.55); box-shadow: 0 0 0 3px rgba(90,178,255,0.12); }
+
+.filter-history {
+  height: 36px; padding: 0 10px;
+  background: rgba(255,255,255,0.60); border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 12px; outline: none; font-family: var(--font); font-size: 12.5px; color: var(--text);
+  cursor: pointer;
+}
+
+.btn-export {
+  height: 36px; padding: 0 16px; border-radius: 12px; border: none; cursor: pointer;
+  font-family: var(--font); font-size: 12px; font-weight: 700;
+  transition: all .2s;
+}
+.btn-export-csv { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 3px 12px rgba(34,197,94,0.30); }
+.btn-export-csv:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(34,197,94,0.40); }
+
+/* History Timeline */
+.history-list { padding: 18px 26px; display: flex; flex-direction: column; gap: 12px; max-height: 480px; overflow-y: auto; }
+.history-list::-webkit-scrollbar { width: 5px; }
+.history-list::-webkit-scrollbar-track { background: transparent; }
+.history-list::-webkit-scrollbar-thumb { background: rgba(90,178,255,0.35); border-radius: 99px; }
+
+.history-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 18px; border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.80);
+  box-shadow: 0 3px 12px rgba(90,178,255,0.08);
+  position: relative; overflow: hidden;
+  transition: all .22s;
+  backdrop-filter: blur(10px);
+}
+.history-item:hover { background: rgba(255,255,255,0.75); transform: translateX(4px); box-shadow: var(--shadow-md); }
+
+.history-line {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  border-radius: 0 3px 3px 0;
+}
+.line-edit   { background: linear-gradient(180deg, var(--blue), var(--cyan)); }
+.line-stock  { background: linear-gradient(180deg, #22c55e, #10b981); }
+.line-price  { background: linear-gradient(180deg, var(--pink), var(--purple)); }
+.line-add    { background: linear-gradient(180deg, var(--cyan), var(--blue)); }
+.line-delete { background: linear-gradient(180deg, #f87171, #ef4444); }
+
+.history-icon {
+  width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.history-content { flex: 1; min-width: 0; }
+.history-name { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.history-detail { font-size: 11.5px; color: var(--text-2); margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.history-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.history-time { font-size: 10.5px; font-family: var(--mono); color: var(--text-3); }
+.history-user { font-size: 10.5px; font-family: var(--mono); color: var(--blue-deep); }
+
+.change-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 8px; font-size: 10.5px; font-family: var(--mono); font-weight: 600;
+}
+.badge-edit   { background: rgba(90,178,255,0.15); color: var(--blue-deep); border: 1px solid rgba(90,178,255,0.30); }
+.badge-stock  { background: rgba(34,197,94,0.12); color: #16a34a; border: 1px solid rgba(34,197,94,0.25); }
+.badge-price  { background: rgba(255,113,206,0.12); color: #b03090; border: 1px solid rgba(255,113,206,0.30); }
+.badge-add    { background: rgba(139,233,253,0.18); color: #0070a0; border: 1px solid rgba(139,233,253,0.40); }
+.badge-delete { background: rgba(239,68,68,0.10); color: #cc2020; border: 1px solid rgba(239,68,68,0.25); }
+
+.change-arrow { color: var(--text-3); font-size: 12px; }
+.val-old { color: #cc4444; text-decoration: line-through; font-family: var(--mono); font-size: 11px; }
+.val-new { color: #1e8040; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+
+.btn-undo {
+  padding: 4px 12px; border-radius: 9px; border: 1.5px solid rgba(255,113,206,0.40);
+  background: rgba(255,113,206,0.10); color: #b03090; font-size: 11px; font-family: var(--font); font-weight: 600;
+  cursor: pointer; transition: all .18s; white-space: nowrap;
+}
+.btn-undo:hover { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: var(--glow-pink); }
+
+.history-empty { padding: 3rem; text-align: center; color: var(--text-3); font-size: 14px; }
+
+/* ═══════════════════════════════════════════════════
+   MODALS — LIQUID GLASS
+═══════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,34,64,0.45);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999; padding: 20px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .28s ease, visibility .28s ease;
+}
+.modal-overlay.open { opacity: 1; visibility: visible; pointer-events: all; }
+
+.modal-box {
+  background: linear-gradient(150deg, rgba(255,255,255,0.82) 0%, rgba(235,248,255,0.78) 50%, rgba(255,235,250,0.72) 100%);
+  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+  border: 1.5px solid var(--border-glass);
+  border-radius: var(--r-xl);
+  width: 100%; max-width: 520px; padding: 32px;
+  box-shadow: 0 40px 100px rgba(10,34,64,0.25), 0 8px 30px rgba(90,178,255,0.15), inset 0 1px 0 rgba(255,255,255,0.95);
+  transform: translateY(24px) scale(.97);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  position: relative; overflow: hidden;
+}
+.modal-box::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px; width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(90,178,255,0.18), transparent 70%);
+  pointer-events: none;
+}
+.modal-overlay.open .modal-box { transform: translateY(0) scale(1); }
+
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.modal-head h3 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.modal-close {
+  width: 36px; height: 36px; border-radius: 12px;
+  border: 1.5px solid rgba(255,255,255,0.70); background: rgba(255,255,255,0.55);
+  cursor: pointer; font-size: 18px; color: var(--text-3);
+  display: flex; align-items: center; justify-content: center; transition: all .2s;
+}
+.modal-close:hover { background: #e02060; border-color: #e02060; color: #fff; box-shadow: var(--glow-pink); }
+
+.modal-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 24px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 9.5px; font-family: var(--mono); font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--text-3); }
+.field input {
+  background: rgba(255,255,255,0.65);
+  border: 1.5px solid rgba(255,255,255,0.80);
+  border-radius: 14px; padding: 12px 16px;
+  font-family: var(--font); font-size: 14px; color: var(--text);
+  outline: none; transition: all .22s;
+  backdrop-filter: blur(8px);
+}
+.field input:focus { border-color: rgba(90,178,255,0.55); box-shadow: 0 0 0 3px rgba(90,178,255,0.12), var(--glow-blue); background: rgba(255,255,255,0.85); }
+.field input[readonly], .field input:disabled { background: rgba(240,248,255,0.55); cursor: not-allowed; opacity: .7; }
+
+.btn-submit {
+  width: 100%; padding: 14px; border-radius: 16px; border: none;
+  background: linear-gradient(135deg, var(--blue), var(--blue-deep), var(--pink));
+  background-size: 200% 200%;
+  color: #fff; font-family: var(--font); font-size: 15px; font-weight: 700;
+  cursor: pointer; letter-spacing: .02em;
+  box-shadow: 0 6px 24px rgba(90,178,255,0.35), 0 3px 12px rgba(255,113,206,0.25);
+  transition: all .25s; position: relative; overflow: hidden;
+  animation: gradShift 4s ease infinite;
+}
+@keyframes gradShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.btn-submit::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent 60%);
+  pointer-events: none;
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(90,178,255,0.45), 0 5px 15px rgba(255,113,206,0.35); }
+.btn-submit:active { transform: translateY(0); }
+
+/* ── HISTORY MODAL ── */
+.history-modal-box {
+  max-width: 700px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.history-modal-box::-webkit-scrollbar { width: 5px; }
+.history-modal-box::-webkit-scrollbar-thumb { background: rgba(90,178,255,0.35); border-radius: 99px; }
+
+.history-modal-timeline { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.hm-item {
+  padding: 14px 18px; border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(255,255,255,0.75);
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.hm-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  box-shadow: 0 0 8px currentColor;
+}
+.dot-blue  { background: var(--blue);  color: var(--blue);  }
+.dot-pink  { background: var(--pink);  color: var(--pink);  }
+.dot-green { background: #22c55e; color: #22c55e; }
+
+/* ═══════════════════════════════════════════════════
+   MOBILE CARDS
+═══════════════════════════════════════════════════ */
+.mobile-list { display: none; }
+@media (max-width:768px) {
+  .table-scroll { display: none; }
+  .mobile-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .mobile-card {
+    background: rgba(255,255,255,0.65); border: 1.5px solid rgba(255,255,255,0.85);
+    border-radius: 20px; padding: 16px; backdrop-filter: blur(14px);
+    box-shadow: 0 4px 16px rgba(90,178,255,0.10);
+  }
+  .mc-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.55); font-size: 12.5px; }
+  .mc-row:last-child { border-bottom: none; }
+  .mc-label { color: var(--text-3); font-weight: 600; }
+  .mc-val { color: var(--text); font-weight: 700; text-align: right; }
+  .mc-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .mc-btn { flex: 1; height: 40px; border-radius: 13px; border: 1.5px solid; background: rgba(255,255,255,0.55); font-size: 13px; cursor: pointer; font-weight: 700; transition: all .2s; }
+  .mc-edit { border-color: rgba(90,178,255,0.45); color: var(--blue-deep); }
+  .mc-edit:hover { background: var(--blue-deep); color: #fff; }
+  .mc-del  { border-color: rgba(255,80,120,0.40); color: #cc2244; }
+  .mc-del:hover  { background: #e02060; color: #fff; }
+  .mc-hist { border-color: rgba(199,146,234,0.45); color: #8040b8; }
+  .mc-hist:hover { background: var(--purple); color: #fff; }
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media (max-width: 1280px) {
+  .analytics-row { grid-template-columns: 1fr 1fr 1fr; }
+  .analytics-row .chart-card { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .analytics-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  aside.sidebar { left: -280px; width: 280px !important; }
+  aside.sidebar.open { left: 0; }
+  aside.sidebar.closed { left: -280px; }
+  .main-wrap { margin-left: 0 !important; width: 100% !important; }
+  .mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 999; display: none; }
+  .mobile-overlay.show { display: block; }
+}
+@media (max-width: 640px) {
+  main.content { padding: 14px; gap: 16px; }
+  .analytics-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+  header.topbar { padding: 14px 16px; flex-wrap: wrap; }
+  .search-wrap input { width: 160px; }
+  .btn-add { padding: 0 14px; font-size: 12px; }
+}
+
+/* ─ ANIMATIONS ─ */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dotBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+.history-item { animation: slideIn .3s ease both; }
+</style>
+</head>
+
+<body>
+<!-- Orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="orb orb-4"></div>
+
+<!-- Mobile overlay -->
+<div class="mobile-overlay" id="mobile-overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <button class="toggle-sidebar" id="toggleSidebar">☰</button>
+  <div class="brand">
+    <h1>Intan Mutiara</h1>
+    <p class="theme-label-text">Management System</p>
+  </div>
+
+  <nav>
+    <a href="#" class="nav-link active" id="link-dashboard">
+      <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+    </a>
+    <a href="#"><span class="nav-icon">📦</span><span class="nav-text">Produk</span></a>
+    <a href="#"><span class="nav-icon">🛒</span><span class="nav-text">Penjualan</span></a>
+    <a href="#"><span class="nav-icon">📈</span><span class="nav-text">Laporan</span></a>
+    <a href="#"><span class="nav-icon">🕐</span><span class="nav-text">Riwayat</span></a>
+    <a href="#"><span class="nav-icon">⚙️</span><span class="nav-text">Pengaturan</span></a>
+  </nav>
+
+  <div class="nav-divider"></div>
+
+  <div style="position:relative;z-index:2;">
+    <p class="section-label">🎨 Tema</p>
+    <div class="theme-grid">
+      <button class="theme-btn active" data-theme="liquid" title="Liquid Glass" style="background:linear-gradient(135deg,#5ab2ff,#ff71ce)" onclick="applyTheme(this)"></button>
+      <button class="theme-btn" data-theme="ocean" title="Ocean" style="background:linear-gradient(135deg,#0a1628,#0ea5e9)" onclick="applyTheme(this)"></button>
+      <button class="theme-btn" data-theme="dusk" title="Dusk" style="background:linear-gradient(135deg,#1a0a2e,#c792ea)" onclick="applyTheme(this)"></button>
+      <button class="theme-btn" data-theme="dark" title="Dark" style="background:linear-gradient(135deg,#0a0c14,#5ab2ff)" onclick="applyTheme(this)"></button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN WRAP -->
+<div class="main-wrap" id="mainWrap">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="page-title">Stock Second Mutiara Group</span>
+      <span class="page-sub">Master Barang · Real-Time · Liquid Glass UI</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="searchBar" placeholder="Cari produk..." autocomplete="off"/>
+      </div>
+      <button class="notif-btn" id="notifBtn" title="Notifikasi Perubahan">🔔<div class="notif-dot" id="notifDot" style="display:none"></div></button>
+      <button class="btn-add" id="btn-open-tambah">+ Tambah Produk</button>
+      <div class="user-bubble" title="Admin">A</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ANALYTICS ROW -->
+    <section class="analytics-row">
+      <article class="glass-card stat-card">
+        <div class="stat-icon icon-blue">📱</div>
+        <p class="stat-label">Total SKU</p>
+        <h2 class="stat-value" id="stat-total">—</h2>
+        <p class="stat-sub">Produk terdaftar</p>
+      </article>
+
+      <article class="glass-card stat-card cyan">
+        <div class="stat-icon icon-cyan">📦</div>
+        <p class="stat-label">Total Unit</p>
+        <h2 class="stat-value" id="stat-stok">—</h2>
+        <p class="stat-sub">Unit dalam stok</p>
+      </article>
+
+      <article class="glass-card stat-card pink">
+        <div class="stat-icon icon-pink">💎</div>
+        <p class="stat-label">Nilai Inventory</p>
+        <h2 class="stat-value" id="stat-nilai">—</h2>
+        <p class="stat-sub">Estimasi total nilai</p>
+      </article>
+
+      <article class="glass-card chart-card">
+        <p class="card-title">Komposisi Stok Terbanyak</p>
+        <div class="chart-outer">
+          <canvas id="inventoryDonut"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- TABLE SECTION -->
+    <section class="glass-card table-section">
+      <div class="table-header">
+        <h2>Daftar Produk</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="glass-badge" id="row-count-badge">0 baris</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label style="font-size:9.5px;font-family:var(--mono);color:var(--text-3);text-transform:uppercase;letter-spacing:2px;">Per Halaman</label>
+            <select class="perpage-select" id="perpage-select">
+              <option value="15">15</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-chip active" data-filter="semua">Semua <span class="chip-count" id="cnt-semua">0</span></button>
+        <button class="filter-chip" data-filter="ada">✅ Stok Ada <span class="chip-count" id="cnt-ada">0</span></button>
+        <button class="filter-chip" data-filter="habis">🔴 Stok Habis <span class="chip-count" id="cnt-habis">0</span></button>
+        <button class="filter-chip" data-filter="menipis">🟡 Menipis <span class="chip-count" id="cnt-menipis">0</span></button>
+        <button class="filter-chip" data-filter="no-harga">💰 Belum Harga <span class="chip-count" id="cnt-no-harga">0</span></button>
+      </div>
+
+      <div class="mobile-list" id="mobile-list"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Id Produk</th>
+              <th>Nama Produk</th>
+              <th>Variasi</th>
+              <th style="text-align:center">Stok Lama</th>
+              <th style="text-align:center">Stok Baru</th>
+              <th style="text-align:right">Harga Saat Ini</th>
+              <th style="text-align:right">Harga Terbaru</th>
+              <th style="text-align:right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div id="loading-state">
+        <div class="dot dot-1"></div><div class="dot dot-2"></div><div class="dot dot-3"></div>
+      </div>
+      <div id="empty-state">📦 Belum ada produk yang cocok.</div>
+
+      <div class="pagination-bar" id="pagination-bar" style="display:none;">
+        <span class="pagination-info" id="pagination-info">Menampilkan 0–0 dari 0 data</span>
+        <div class="pagination-controls" id="pagination-controls"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY SECTION -->
+    <section class="glass-card history-section" id="history-section">
+      <div class="history-header">
+        <h2>🕐 Riwayat Perubahan Produk
+          <span class="glass-badge" id="history-count-badge" style="font-size:10px;">0 entri</span>
+          <span id="live-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:var(--glow-pink);animation:pulse-dot 2s infinite;margin-left:6px;" title="Live"></span>
+        </h2>
+        <div class="history-controls">
+          <input type="search" class="search-history" id="searchHistory" placeholder="Cari riwayat..."/>
+          <select class="filter-history" id="filterHistory">
+            <option value="all">Semua Tipe</option>
+            <option value="edit">Edit Produk</option>
+            <option value="stock">Perubahan Stok</option>
+            <option value="price">Perubahan Harga</option>
+            <option value="add">Produk Baru</option>
+            <option value="delete">Hapus Produk</option>
+          </select>
+          <button class="btn-export btn-export-csv" onclick="exportHistoryCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty" id="history-empty">📝 Belum ada riwayat perubahan. Mulai edit produk untuk merekam aktivitas.</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL TAMBAH -->
+<div class="modal-overlay" id="modal-tambah">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>✨ Produk Baru</h3>
+      <button class="modal-close" data-close="modal-tambah">×</button>
+    </div>
+    <p class="modal-sub">Isi semua field wajib (*) untuk menyimpan produk baru.</p>
+    <form id="form-tambah" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label>ID Produk *</label>
+          <input id="f-id" name="Id Produk" type="text" readonly placeholder="Auto-generate..."/>
+        </div>
+        <div class="field">
+          <label>Nama Variasi</label>
+          <input id="f-variasi" name="Nama Variasi" type="text" placeholder="8/256 GB" autocomplete="off"/>
+        </div>
+        <div class="field full">
+          <label>Nama Produk *</label>
+          <input id="f-nama" name="Nama Produk" type="text" placeholder="iPhone 14 Pro Max" required autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Stok Lama</label>
+          <input id="f-stok-lama" name="Stok Lama" type="number" min="0" placeholder="0"/>
+        </div>
+        <div class="field">
+          <label>Stok Baru *</label>
+          <input id="f-stok" name="Stok Baru" type="number" min="0" placeholder="0" required/>
+        </div>
+        <div class="field">
+          <label>Harga Jual Saat Ini</label>
+          <input id="f-harga" name="Harga Jual Saat Ini" type="text" placeholder="Rp 0" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Harga Terbaru</label>
+          <input id="f-harga-baru" name="Harga Terbaru" type="text" placeholder="Rp 0" autocomplete="off"/>
+        </div>
+        <div class="full" style="margin-top:6px;">
+          <button type="submit" class="btn-submit">💾 Simpan Produk</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>✏️ Edit Produk</h3>
+      <button class="modal-close" data-close="modal-edit">×</button>
+    </div>
+    <p class="modal-sub">ID tidak bisa diubah. Kosongkan field jika tidak ingin diperbarui.</p>
+    <form id="form-edit" novalidate>
+      <input type="hidden" id="e-id"/>
+      <div class="form-grid">
+        <div class="field">
+          <label>ID Produk</label>
+          <input id="e-id-display" type="text" disabled/>
+        </div>
+        <div class="field">
+          <label>Nama Variasi</label>
+          <input id="e-variasi" name="Nama Variasi" type="text" autocomplete="off"/>
+        </div>
+        <div class="field full">
+          <label>Nama Produk *</label>
+          <input id="e-nama" name="Nama Produk" type="text" required autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label>Stok Lama (read-only)</label>
+          <input id="e-stok-lama" type="number" min="0" readonly/>
+        </div>
+        <div class="field">
+          <label>Stok Baru</label>
+          <input id="e-stok" name="Stok Baru" type="number" min="0" placeholder="Input stok terbaru"/>
+        </div>
+        <div class="field">
+          <label>Harga Jual Saat Ini</label>
+          <input id="e-harga" type="text" readonly/>
+        </div>
+        <div class="field">
+          <label>Harga Terbaru</label>
+          <input id="e-harga-baru" name="Harga Terbaru" type="text" placeholder="Input harga terbaru" autocomplete="off"/>
+        </div>
+        <div class="full" style="margin-top:6px;">
+          <button type="submit" class="btn-submit">🔄 Update Sekarang</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL HISTORY DETAIL -->
+<div class="modal-overlay" id="modal-history">
+  <div class="modal-box history-modal-box">
+    <div class="modal-head">
+      <h3>📋 Riwayat Produk</h3>
+      <button class="modal-close" data-close="modal-history">×</button>
+    </div>
+    <p class="modal-sub" id="history-modal-sub">Riwayat perubahan lengkap untuk produk ini.</p>
+    <div class="history-modal-timeline" id="history-modal-timeline"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   CONFIG
+══════════════════════════════════════════════════ */
+const SHEETDB_URL = 'https://sheetdb.io/api/v1/xi5x6k42rffdn';
+const ID_PREFIX = 'HP';
+const ID_PAD = 5;
+const CURRENT_USER = 'Admin';
+
+let myChart = null;
+let allData = [];
+let activeFilter = 'semua';
+let currentPage = 1;
+let pageSize = 25;
+let filteredData = [];
+let historyLog = [];   // [{id, produk, tipe, stokLama, stokBaru, hargaLama, hargaBaru, editor, waktu}]
+
+/* ── Load persisted history from localStorage ── */
+function loadHistory() {
+  try {
+    const saved = localStorage.getItem('im_history');
+    if (saved) historyLog = JSON.parse(saved);
+  } catch(e) { historyLog = []; }
+}
+function saveHistory() {
+  try { localStorage.setItem('im_history', JSON.stringify(historyLog.slice(0, 200))); } catch(e){}
+}
+function pushHistory(entry) {
+  historyLog.unshift({ ...entry, id: Date.now() });
+  saveHistory();
+  renderHistoryList();
+  flashNotif();
+}
+
+/* ── SHEETDB API ── */
+async function sheetdbGetAll() {
+  const r = await fetch(SHEETDB_URL);
+  if (!r.ok) throw new Error(`SheetDB GET error [${r.status}]`);
+  return r.json();
+}
+async function sheetdbInsert(row) {
+  const r = await fetch(SHEETDB_URL, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({data:[row]})
+  });
+  if (!r.ok) throw new Error(`SheetDB INSERT error [${r.status}]`);
+  return r.json();
+}
+async function sheetdbPatch(col, val, patch) {
+  const url = `${SHEETDB_URL}/${encodeURIComponent(col)}/${encodeURIComponent(val)}`;
+  const r = await fetch(url, {
+    method:'PATCH', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({data: patch})
+  });
+  if (!r.ok) throw new Error(`SheetDB PATCH error [${r.status}]`);
+  return r.json();
+}
+async function sheetdbDelete(col, val) {
+  const url = `${SHEETDB_URL}/${encodeURIComponent(col)}/${encodeURIComponent(val)}`;
+  const r = await fetch(url, { method:'DELETE', headers:{'Content-Type':'application/json'} });
+  if (!r.ok) throw new Error(`SheetDB DELETE error [${r.status}]`);
+  return r.json();
+}
+
+/* ── ID GENERATE ── */
+async function generateId() {
+  try {
+    const src = allData.length > 0 ? allData : await sheetdbGetAll();
+    const nums = src.map(d => { const m = String(d['Id Produk']||'').match(/(\d+)$/); return m?parseInt(m[1]):0; }).filter(n=>!isNaN(n));
+    const next = (nums.length?Math.max(...nums):0)+1;
+    let pfx = ID_PREFIX;
+    if (src.length>0) { const pm=String(src[src.length-1]['Id Produk']||'').match(/^([A-Za-z]+)/); if(pm) pfx=pm[1].toUpperCase(); }
+    document.getElementById('f-id').value = pfx + String(next).padStart(ID_PAD,'0');
+  } catch(e) {
+    document.getElementById('f-id').value = ID_PREFIX + Date.now().toString().slice(-5);
+  }
+}
+
+/* ── FETCH ── */
+async function fetchData() {
+  showLoading(true);
+  try {
+    const json = await sheetdbGetAll();
+    allData = Array.isArray(json) ? json.filter(it => it && (String(it['Id Produk']||'').trim()!=='' || String(it['Nama Produk']||'').trim()!=='')) : [];
+    applyFilters();
+    updateStats(allData);
+    renderDonut(allData);
+  } catch(e) {
+    showLoading(false);
+    Swal.fire({ icon:'error', title:'Koneksi Gagal', text:'Tidak dapat mengambil data dari SheetDB.', confirmButtonText:'OK', background:'rgba(255,255,255,0.9)', backdrop:'rgba(10,34,64,0.45)', borderRadius:'20px' });
+  }
+}
+
+/* ── FILTERS ── */
+function applyFilters() {
+  const q = (document.getElementById('searchBar').value||'').toLowerCase().trim();
+  let result = [...allData];
+  if(q) result = result.filter(d =>
+    String(d['Nama Produk']||'').toLowerCase().includes(q) ||
+    String(d['Id Produk']||'').toLowerCase().includes(q) ||
+    String(d['Nama Variasi']||'').toLowerCase().includes(q)
+  );
+  switch(activeFilter) {
+    case 'ada':      result=result.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)>0); break;
+    case 'habis':    result=result.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)===0); break;
+    case 'menipis':  result=result.filter(d=>{const s=Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0;return s>0&&s<5;}); break;
+    case 'no-harga': result=result.filter(d=>{const h=String(d['Harga Jual Saat Ini']||'').trim();return h===''||h==='-'||h==='0'||h.toLowerCase()==='rp 0';}); break;
+  }
+  filteredData = result;
+  updateChipCounts();
+  renderTable(filteredData);
+}
+
+function updateChipCounts() {
+  const q=(document.getElementById('searchBar').value||'').toLowerCase().trim();
+  const base=q?allData.filter(d=>String(d['Nama Produk']||'').toLowerCase().includes(q)||String(d['Id Produk']||'').toLowerCase().includes(q)||String(d['Nama Variasi']||'').toLowerCase().includes(q)):allData;
+  const s=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  s('cnt-semua',base.length);
+  s('cnt-ada',base.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)>0).length);
+  s('cnt-habis',base.filter(d=>(Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0)===0).length);
+  s('cnt-menipis',base.filter(d=>{const s2=Number(String(d['Stok Lama']).replace(/[^\d]/g,''))||0;return s2>0&&s2<5;}).length);
+  s('cnt-no-harga',base.filter(d=>{const h=String(d['Harga Jual Saat Ini']||'').trim();return h===''||h==='-'||h==='0'||h.toLowerCase()==='rp 0';}).length);
+}
+
+/* ── TABLE RENDER ── */
+function renderTable(data) {
+  showLoading(false);
+  const tbody = document.getElementById('table-body');
+  const mobileList = document.getElementById('mobile-list');
+  const empty = document.getElementById('empty-state');
+  const pgBar = document.getElementById('pagination-bar');
+  tbody.innerHTML=''; mobileList.innerHTML='';
+
+  if(!data.length){ empty.style.display='block'; pgBar.style.display='none'; updateBadge(0); renderPagination(0,0); return; }
+  empty.style.display='none'; pgBar.style.display='flex';
+
+  const total=data.length, totalPg=Math.ceil(total/pageSize);
+  if(currentPage>totalPg) currentPage=totalPg;
+  const start=(currentPage-1)*pageSize, end=Math.min(start+pageSize,total);
+  const pageData=data.slice(start,end);
+
+  pageData.forEach(item=>{
+    const stokLama=parseInt(item['Stok Lama'])||0;
+    const stokBaru=parseInt(item['Stok Baru'])||0;
+    const hSI=formatRupiah(item['Harga Jual Saat Ini']);
+    const hT=formatRupiah(item['Harga Terbaru']);
+    const qc=stokBaru===0?'zero':stokBaru<5?'low':'';
+
+    const safeId=esc(String(item['Id Produk']||''));
+    const safeName=esc(String(item['Nama Produk']||''));
+    const safeVar=esc(String(item['Nama Variasi']||''));
+    const safeHR=esc(String(item['Harga Jual Saat Ini']||''));
+    const safeHB=esc(String(item['Harga Terbaru']||''));
+
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><span class="prod-id">${safeId}</span></td>
+      <td><div class="prod-name">${safeName}</div><div class="prod-var">${safeVar||'—'}</div></td>
+      <td><span class="prod-var">${safeVar||'—'}</span></td>
+      <td style="text-align:center"><span class="qty-pill">${stokLama}</span></td>
+      <td style="text-align:center"><span class="qty-pill ${qc}">${stokBaru}</span></td>
+      <td style="text-align:right"><span class="price-txt${hSI==='—'?' empty':''}">${hSI}</span></td>
+      <td style="text-align:right"><span class="price-txt${hT==='—'?' empty':''}">${hT}</span></td>
+      <td style="text-align:right">
+        <div class="action-group">
+          <button class="btn-icon btn-edit" data-id="${safeId}" data-nama="${safeName}" data-variasi="${safeVar}" data-stoklama="${stokLama}" data-stokbaru="${stokBaru}" data-harga="${safeHR}" data-hargabaru="${safeHB}" title="Edit">✏️</button>
+          <button class="btn-icon btn-hist" data-id="${safeId}" data-nama="${safeName}" title="Riwayat">🕐</button>
+          <button class="btn-icon btn-del" data-id="${safeId}" data-nama="${safeName}" title="Hapus">🗑️</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+
+    // Mobile card
+    const mc=document.createElement('div');
+    mc.className='mobile-card';
+    mc.innerHTML=`
+      <div class="mc-row"><span class="mc-label">ID</span><span class="mc-val" style="font-family:var(--mono);font-size:11px;color:var(--text-3)">${safeId}</span></div>
+      <div class="mc-row"><span class="mc-label">Nama</span><span class="mc-val">${safeName}</span></div>
+      <div class="mc-row"><span class="mc-label">Variasi</span><span class="mc-val" style="font-family:var(--mono);font-size:11px">${safeVar||'—'}</span></div>
+      <div class="mc-row"><span class="mc-label">Stok</span><span class="mc-val">${stokLama} → <b>${stokBaru}</b></span></div>
+      <div class="mc-row"><span class="mc-label">Harga</span><span class="mc-val" style="color:var(--blue-deep);font-family:var(--mono);font-size:11.5px">${hSI}</span></div>
+      <div class="mc-actions">
+        <button class="mc-btn mc-edit" onclick="editItem('${safeId}','${safeName}','${safeVar}','${stokLama}','${stokBaru}','${safeHR}','${safeHB}')">✏️ Edit</button>
+        <button class="mc-btn mc-hist" onclick="showProductHistory('${safeId}','${safeName}')">🕐</button>
+        <button class="mc-btn mc-del" onclick="deleteItem('${safeId}','${safeName}')">🗑️</button>
+      </div>`;
+    mobileList.appendChild(mc);
+  });
+
+  tbody.querySelectorAll('.btn-edit').forEach(b=>b.addEventListener('click',()=>editItem(b.dataset.id,b.dataset.nama,b.dataset.variasi,b.dataset.stoklama,b.dataset.stokbaru,b.dataset.harga,b.dataset.hargabaru)));
+  tbody.querySelectorAll('.btn-del').forEach(b=>b.addEventListener('click',()=>deleteItem(b.dataset.id,b.dataset.nama)));
+  tbody.querySelectorAll('.btn-hist').forEach(b=>b.addEventListener('click',()=>showProductHistory(b.dataset.id,b.dataset.nama)));
+
+  updateBadge(total);
+  renderPagination(total,totalPg);
+  document.getElementById('pagination-info').textContent=`Menampilkan ${start+1}–${end} dari ${total} data`;
+}
+
+function renderPagination(total,totalPg){
+  const ctrl=document.getElementById('pagination-controls');
+  ctrl.innerHTML='';
+  if(totalPg<=1) return;
+  const make=(label,page,disabled=false,isActive=false)=>{
+    const btn=document.createElement('button');
+    btn.className='pg-btn'+(isActive?' active':'');
+    btn.innerHTML=label; btn.disabled=disabled;
+    if(!disabled&&!isActive) btn.addEventListener('click',()=>{currentPage=page;renderTable(filteredData);});
+    return btn;
+  };
+  ctrl.appendChild(make('‹',currentPage-1,currentPage===1));
+  for(let i=1;i<=totalPg;i++){
+    if(i===1||i===totalPg||(i>=currentPage-1&&i<=currentPage+1)){
+      ctrl.appendChild(make(i,i,false,i===currentPage));
+    } else if(i===2||i===totalPg-1){
+      const s=document.createElement('span');s.className='pg-ellipsis';s.textContent='…';ctrl.appendChild(s);
+    }
+  }
+  ctrl.appendChild(make('›',currentPage+1,currentPage===totalPg));
+}
+
+/* ── STATS ── */
+function updateStats(data){
+  const totalUnit=data.reduce((s,d)=>s+(parseInt(d['Stok Lama'])||0)+(parseInt(d['Stok Baru'])||0),0);
+  const totalNilai=data.reduce((s,d)=>{
+    const h=parseInt(String(d['Harga Terbaru']||d['Harga Jual Saat Ini']||'0').replace(/[^\d]/g,''))||0;
+    const stok=(parseInt(d['Stok Lama'])||0)+(parseInt(d['Stok Baru'])||0);
+    return s+(h*stok);
+  },0);
+
+  document.getElementById('stat-total').textContent=data.length.toLocaleString('id-ID');
+  document.getElementById('stat-stok').textContent=totalUnit.toLocaleString('id-ID');
+  const miliar=totalNilai/1000000000, juta=totalNilai/1000000;
+  document.getElementById('stat-nilai').textContent=miliar>=1?`${miliar.toFixed(1)}M`:juta>=1?`${juta.toFixed(0)}jt`:`Rp${totalNilai.toLocaleString('id-ID')}`;
+}
+
+function updateBadge(n){ const b=document.getElementById('row-count-badge'); if(b) b.textContent=`${n} baris`; }
+
+/* ── DONUT CHART ── */
+function renderDonut(data){
+  if(!data||!data.length) return;
+  const sorted=[...data].sort((a,b)=>(parseInt(b['Stok Lama'])||0)-(parseInt(a['Stok Lama'])||0)).slice(0,7);
+  const palette=['#5ab2ff','#ff71ce','#8be9fd','#c792ea','#2a8cff','#ffaee0','#a78bfa'];
+  const ctx=document.getElementById('inventoryDonut').getContext('2d');
+  if(myChart) myChart.destroy();
+  myChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:sorted.map(d=>{const n=String(d['Nama Produk']||'');return n.length>14?n.slice(0,14)+'…':n;}),
+      datasets:[{
+        data:sorted.map(d=>parseInt(d['Stok Lama'])||0),
+        backgroundColor:palette,
+        borderWidth:3, borderColor:'rgba(255,255,255,0.85)',
+        hoverBorderColor:'rgba(255,255,255,1)'
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'78%',
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,font:{size:10,family:"'JetBrains Mono'"},color:'#6090c0',padding:10}},
+        tooltip:{
+          backgroundColor:'rgba(255,255,255,0.92)',titleColor:'#0a2240',bodyColor:'#1e4a78',
+          borderColor:'rgba(90,178,255,0.40)',borderWidth:1,cornerRadius:14,
+          titleFont:{family:"'Outfit'",weight:'700'},bodyFont:{family:"'JetBrains Mono'"}
+        }
+      }
+    }
+  });
+}
+
+/* ── FORM TAMBAH ── */
+document.getElementById('form-tambah').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const data=Object.fromEntries(fd.entries());
+  data['Stok Lama']=data['Stok Lama']||'0';
+  data['Stok Baru']=data['Stok Baru']||'0';
+  data['Harga Jual Saat Ini']=(data['Harga Jual Saat Ini']||'0').replace(/\D/g,'');
+  data['Harga Terbaru']=(data['Harga Terbaru']||'0').replace(/\D/g,'');
+  if(!data['Id Produk']||!data['Nama Produk']){
+    Swal.fire({icon:'warning',title:'Field Kosong',text:'ID dan Nama Produk wajib diisi.',background:'rgba(255,255,255,0.9)',backdrop:'rgba(10,34,64,0.45)'});
+    return;
+  }
+  Swal.fire({title:'Menyimpan…',didOpen:()=>Swal.showLoading(),allowOutsideClick:false,background:'rgba(255,255,255,0.9)'});
+  try {
+    const res=await sheetdbInsert(data);
+    if(res.created>0){
+      pushHistory({
+        produk:data['Nama Produk'], tipe:'add',
+        stokLama:'—', stokBaru:data['Stok Baru'],
+        hargaLama:'—', hargaBaru:formatRupiah(data['Harga Terbaru']),
+        editor:CURRENT_USER, waktu:nowStr()
+      });
+      Swal.fire({icon:'success',title:'Tersimpan!',timer:1500,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+      e.target.reset(); closeModal('modal-tambah'); fetchData();
+    }
+  } catch(err){ Swal.fire({icon:'error',title:'Gagal',text:err.message,background:'rgba(255,255,255,0.9)'}); }
+});
+
+/* ── EDIT ITEM ── */
+function editItem(id,nama,variasi,stokLama,stokBaru,hargaSaatIni,hargaTerbaru){
+  stokLama=parseInt(stokLama)||0;
+  const hargaFix=parseInt(String(hargaSaatIni||'').replace(/\D/g,''))||'';
+  document.getElementById('e-id').value=id;
+  document.getElementById('e-id-display').value=id;
+  document.getElementById('e-nama').value=nama||'';
+  document.getElementById('e-variasi').value=variasi||'';
+  document.getElementById('e-stok-lama').value=stokLama;
+  document.getElementById('e-stok').value='';
+  document.getElementById('e-harga').value=hargaFix?'Rp. '+hargaFix.toLocaleString('id-ID'):'';
+  document.getElementById('e-harga-baru').value='';
+  openModal('modal-edit');
+}
+
+document.getElementById('form-edit').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id=document.getElementById('e-id').value;
+  const prodNama=document.getElementById('e-nama').value;
+  let stokLama=parseInt(document.getElementById('e-stok-lama').value)||0;
+  let hargaLama=document.getElementById('e-harga').value.replace(/\D/g,'');
+  let stokInput=document.getElementById('e-stok').value.trim();
+  let hargaInput=document.getElementById('e-harga-baru').value.replace(/\D/g,'').trim();
+
+  let stokLamaFinal=stokLama;
+  let stokBaruFinal=parseInt(allData.find(d=>d['Id Produk']===id)?.['Stok Baru'])||0;
+  if(stokInput!==''){
+    stokBaruFinal=parseInt(stokInput)||0;
+    stokLamaFinal=stokLama+stokBaruFinal;
+  }
+
+  const hargaLamaDB=parseInt(String(allData.find(d=>d['Id Produk']===id)?.['Harga Jual Saat Ini']||'0').replace(/\D/g,''))||0;
+  const hargaBaruDB=parseInt(String(allData.find(d=>d['Id Produk']===id)?.['Harga Terbaru']||'0').replace(/\D/g,''))||0;
+  let hargaSaatIniFinal=hargaLamaDB;
+  let hargaTerbaruFinal=hargaBaruDB;
+  if(hargaInput!==''){
+    hargaSaatIniFinal=hargaBaruDB||hargaLamaDB;
+    hargaTerbaruFinal=parseInt(hargaInput)||0;
+  }
+
+  const patchData={
+    'Nama Produk':document.getElementById('e-nama').value,
+    'Nama Variasi':document.getElementById('e-variasi').value,
+    'Stok Lama':stokLamaFinal,
+    'Stok Baru':stokBaruFinal,
+    'Harga Jual Saat Ini':hargaSaatIniFinal,
+    'Harga Terbaru':hargaTerbaruFinal
+  };
+
+  Swal.fire({title:'Menyimpan…',didOpen:()=>Swal.showLoading(),allowOutsideClick:false,background:'rgba(255,255,255,0.9)'});
+  try {
+    await sheetdbPatch('Id Produk',id,patchData);
+
+    // Log history
+    const changes=[];
+    if(stokInput!=='') changes.push(`stok: ${stokLama}→${stokBaruFinal}`);
+    if(hargaInput!=='') changes.push(`harga: ${formatRupiah(String(hargaSaatIniFinal))}→${formatRupiah(String(hargaTerbaruFinal))}`);
+
+    pushHistory({
+      produk:prodNama, tipe: stokInput!==''&&hargaInput!==''?'edit':stokInput!==''?'stock':'price',
+      stokLama: stokInput!==''?stokLama:'—',
+      stokBaru: stokInput!==''?stokBaruFinal:'—',
+      hargaLama: hargaInput!==''?formatRupiah(String(hargaSaatIniFinal)):'—',
+      hargaBaru: hargaInput!==''?formatRupiah(String(hargaTerbaruFinal)):'—',
+      editor:CURRENT_USER, waktu:nowStr(), produkId:id
+    });
+
+    Swal.fire({icon:'success',title:'Berhasil Diperbarui!',timer:1500,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+    closeModal('modal-edit'); fetchData();
+  } catch(err){ Swal.fire({icon:'error',title:'Gagal',text:err.message,background:'rgba(255,255,255,0.9)'}); }
+});
+
+/* ── DELETE ── */
+async function deleteItem(id,nama){
+  const result=await Swal.fire({
+    title:'Hapus Produk?',
+    html:`<p style="font-size:14px;color:#6090c0">Produk <b style="color:#0a2240">${nama}</b> akan dihapus permanen.</p>`,
+    icon:'warning', showCancelButton:true,
+    confirmButtonText:'Ya, Hapus', cancelButtonText:'Batal',
+    confirmButtonColor:'#e02060', cancelButtonColor:'#5ab2ff',
+    background:'rgba(255,255,255,0.95)',
+    backdrop:'rgba(10,34,64,0.45)'
+  });
+  if(!result.isConfirmed) return;
+  Swal.fire({title:'Menghapus…',didOpen:()=>Swal.showLoading(),allowOutsideClick:false,background:'rgba(255,255,255,0.9)'});
+  try {
+    await sheetdbDelete('Id Produk',id);
+    pushHistory({produk:nama, tipe:'delete', stokLama:'—',stokBaru:'—',hargaLama:'—',hargaBaru:'—', editor:CURRENT_USER, waktu:nowStr(), produkId:id});
+    Swal.fire({icon:'success',title:'Dihapus!',timer:1200,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+    fetchData();
+  } catch(err){ Swal.fire({icon:'error',title:'Gagal',text:err.message,background:'rgba(255,255,255,0.9)'}); }
+}
+
+/* ═══════════════════════════════════════
+   HISTORY RENDER
+═══════════════════════════════════════ */
+const typeConfig={
+  edit:   {label:'Edit',cls:'badge-edit',line:'line-edit',icon:'✏️',iconBg:'rgba(90,178,255,0.15)'},
+  stock:  {label:'Stok',cls:'badge-stock',line:'line-stock',icon:'📦',iconBg:'rgba(34,197,94,0.12)'},
+  price:  {label:'Harga',cls:'badge-price',line:'line-price',icon:'💰',iconBg:'rgba(255,113,206,0.12)'},
+  add:    {label:'Baru',cls:'badge-add',line:'line-add',icon:'✨',iconBg:'rgba(139,233,253,0.18)'},
+  delete: {label:'Hapus',cls:'badge-delete',line:'line-delete',icon:'🗑️',iconBg:'rgba(239,68,68,0.10)'}
+};
+
+function renderHistoryList(){
+  const list=document.getElementById('history-list');
+  const empty=document.getElementById('history-empty');
+  const countBadge=document.getElementById('history-count-badge');
+  const q=(document.getElementById('searchHistory')?.value||'').toLowerCase();
+  const typeFilter=document.getElementById('filterHistory')?.value||'all';
+
+  let items=historyLog.filter(h=>{
+    const matchQ=!q||String(h.produk||'').toLowerCase().includes(q);
+    const matchT=typeFilter==='all'||h.tipe===typeFilter;
+    return matchQ&&matchT;
+  });
+
+  countBadge.textContent=`${historyLog.length} entri`;
+
+  if(!items.length){
+    list.innerHTML='';
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+
+  list.innerHTML=items.slice(0,50).map(h=>{
+    const cfg=typeConfig[h.tipe]||typeConfig.edit;
+    const showStok=h.stokLama!=='—'&&h.stokBaru!=='—';
+    const showHarga=h.hargaLama!=='—'&&h.hargaBaru!=='—';
+    return `
+    <div class="history-item">
+      <div class="history-line ${cfg.line}"></div>
+      <div class="history-icon" style="background:${cfg.iconBg}">${cfg.icon}</div>
+      <div class="history-content">
+        <div class="history-name">${esc(h.produk||'')}</div>
+        <div class="history-detail">
+          <span class="change-badge ${cfg.cls}">${cfg.label}</span>
+          ${showStok?`<span class="val-old">${h.stokLama}</span><span class="change-arrow">→</span><span class="val-new">${h.stokBaru} unit</span>`:''}
+          ${showHarga?`<span class="val-old">${h.hargaLama}</span><span class="change-arrow">→</span><span class="val-new">${h.hargaBaru}</span>`:''}
+        </div>
+        <div class="history-meta">
+          <span class="history-time">🕐 ${h.waktu}</span>
+          <span class="history-user">👤 ${esc(h.editor||'')}</span>
+          ${h.tipe!=='delete'&&h.tipe!=='add'?`<button class="btn-undo" onclick="undoChange(${h.id})">↩ Undo</button>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showProductHistory(id, nama){
+  const items=historyLog.filter(h=>h.produkId===id||String(h.produk).toLowerCase()===String(nama).toLowerCase());
+  document.getElementById('history-modal-sub').textContent=`${nama} — ${items.length} perubahan tercatat`;
+  const tl=document.getElementById('history-modal-timeline');
+  if(!items.length){
+    tl.innerHTML='<p style="color:var(--text-3);text-align:center;padding:20px">Belum ada riwayat untuk produk ini.</p>';
+  } else {
+    tl.innerHTML=items.map(h=>{
+      const cfg=typeConfig[h.tipe]||typeConfig.edit;
+      return `
+      <div class="hm-item">
+        <div class="hm-dot ${h.tipe==='price'?'dot-pink':h.tipe==='stock'?'dot-green':'dot-blue'}"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="change-badge ${cfg.cls}">${cfg.label}</span>
+            <span style="font-size:10.5px;font-family:var(--mono);color:var(--text-3)">${h.waktu}</span>
+          </div>
+          ${h.stokLama!=='—'?`<div style="font-size:12px;color:var(--text-2)">Stok: <span class="val-old">${h.stokLama}</span> → <span class="val-new">${h.stokBaru}</span></div>`:''}
+          ${h.hargaLama!=='—'?`<div style="font-size:12px;color:var(--text-2)">Harga: <span class="val-old">${h.hargaLama}</span> → <span class="val-new">${h.hargaBaru}</span></div>`:''}
+          <div style="font-size:10.5px;color:var(--text-3);margin-top:4px">Editor: ${esc(h.editor||'')}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  openModal('modal-history');
+}
+
+function undoChange(historyId){
+  Swal.fire({
+    title:'Undo Perubahan?',
+    html:'<p style="font-size:13px;color:#6090c0">Fitur undo akan mengembalikan data ke state sebelumnya. Pastikan data sudah benar.</p>',
+    icon:'question', showCancelButton:true,
+    confirmButtonText:'Ya, Undo', cancelButtonText:'Batal',
+    confirmButtonColor:'#ff71ce', cancelButtonColor:'#5ab2ff',
+    background:'rgba(255,255,255,0.95)',backdrop:'rgba(10,34,64,0.45)'
+  }).then(r=>{
+    if(r.isConfirmed){
+      Swal.fire({icon:'info',title:'Undo Dicatat',text:'Tindakan undo telah direkam. Reload data dari server untuk memperbarui.',timer:2000,showConfirmButton:false,background:'rgba(255,255,255,0.9)'});
+    }
+  });
+}
+
+function exportHistoryCSV(){
+  if(!historyLog.length){ Swal.fire({icon:'info',title:'Tidak Ada Data',text:'Belum ada riwayat untuk diekspor.',background:'rgba(255,255,255,0.9)'}); return; }
+  const rows=[['Produk','Tipe','Stok Lama','Stok Baru','Harga Lama','Harga Baru','Editor','Waktu'],...historyLog.map(h=>[h.produk,h.tipe,h.stokLama,h.stokBaru,h.hargaLama,h.hargaBaru,h.editor,h.waktu])];
+  const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`riwayat_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function flashNotif(){
+  const dot=document.getElementById('notifDot');
+  if(dot){ dot.style.display='block'; }
+}
+document.getElementById('notifBtn').addEventListener('click',()=>{
+  const dot=document.getElementById('notifDot');
+  if(dot) dot.style.display='none';
+  document.getElementById('history-section').scrollIntoView({behavior:'smooth'});
+});
+
+/* ── HELPERS ── */
+function esc(s){ const d=document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
+function formatRupiah(val){
+  if(!val||val===''||val==='-'||val==='0') return '—';
+  const n=parseInt(String(val).replace(/[^\d]/g,''));
+  if(!n) return '—';
+  return 'Rp '+n.toLocaleString('id-ID');
+}
+function nowStr(){
+  const now=new Date();
+  return now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})+' '+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+function showLoading(v){ document.getElementById('loading-state').style.display=v?'flex':'none'; }
+
+/* ── MODAL ── */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-close,[data-close]').forEach(btn=>{
+  btn.addEventListener('click',()=>closeModal(btn.dataset.close||btn.closest('.modal-overlay').id));
+});
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(overlay.id); });
+});
+
+/* ── SIDEBAR ── */
+document.getElementById('toggleSidebar').addEventListener('click',()=>{
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('mobile-overlay');
+  if(window.innerWidth<=900){
+    sb.classList.toggle('open');
+    ov.classList.toggle('show');
+  } else {
+    sb.classList.toggle('closed');
+  }
+});
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mobile-overlay').classList.remove('show');
+}
+
+/* ── FILTERS ── */
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter=chip.dataset.filter;
+    currentPage=1;
+    applyFilters();
+  });
+});
+document.getElementById('searchBar').addEventListener('input',()=>{ currentPage=1; applyFilters(); });
+document.getElementById('perpage-select').addEventListener('change',e=>{ pageSize=parseInt(e.target.value); currentPage=1; renderTable(filteredData); });
+
+/* ── HISTORY CONTROLS ── */
+document.getElementById('searchHistory').addEventListener('input',renderHistoryList);
+document.getElementById('filterHistory').addEventListener('change',renderHistoryList);
+
+/* ── ADD PRODUCT BUTTON ── */
+document.getElementById('btn-open-tambah').addEventListener('click',()=>{ generateId(); openModal('modal-tambah'); });
+
+/* ── THEME ── */
+function applyTheme(btn){
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const t=btn.dataset.theme;
+  const root=document.documentElement;
+  if(t==='ocean'){
+    document.body.style.background='linear-gradient(135deg,#0a1628 0%,#0d2040 40%,#0a3050 100%)';
+    root.style.setProperty('--text','#e0f0ff');root.style.setProperty('--text-2','#90c0e8');root.style.setProperty('--text-3','#4070a0');
+    root.style.setProperty('--white-glass','rgba(10,40,80,0.55)');root.style.setProperty('--border-glass','rgba(20,100,180,0.40)');
+    root.style.setProperty('--shadow-md','0 8px 32px rgba(0,0,0,0.35)');
+  } else if(t==='dusk'){
+    document.body.style.background='linear-gradient(135deg,#1a0a2e 0%,#2e1050 40%,#3a1060 100%)';
+    root.style.setProperty('--text','#f0e0ff');root.style.setProperty('--text-2','#c0a0e0');root.style.setProperty('--text-3','#8060a0');
+    root.style.setProperty('--white-glass','rgba(40,10,80,0.50)');root.style.setProperty('--border-glass','rgba(150,80,220,0.35)');
+    root.style.setProperty('--blue','#c792ea');root.style.setProperty('--blue-deep','#a060d0');
+  } else if(t==='dark'){
+    document.body.style.background='linear-gradient(135deg,#06080e 0%,#0c1220 40%,#080e1a 100%)';
+    root.style.setProperty('--text','#e0eeff');root.style.setProperty('--text-2','#80a8d8');root.style.setProperty('--text-3','#3060a0');
+    root.style.setProperty('--white-glass','rgba(6,14,30,0.65)');root.style.setProperty('--border-glass','rgba(40,100,200,0.30)');
+    root.style.setProperty('--shadow-md','0 8px 32px rgba(0,0,0,0.50)');
+  } else {
+    document.body.style.background='linear-gradient(135deg,#c8e6ff 0%,#ddf0ff 30%,#ffe8f8 65%,#e8d8ff 100%)';
+    root.style.setProperty('--text','#0a2240');root.style.setProperty('--text-2','#1e4a78');root.style.setProperty('--text-3','#6090c0');
+    root.style.setProperty('--white-glass','rgba(255,255,255,0.55)');root.style.setProperty('--border-glass','rgba(255,255,255,0.70)');
+    root.style.setProperty('--blue','#5ab2ff');root.style.setProperty('--blue-deep','#2a8cff');
+    root.style.setProperty('--shadow-md','0 8px 32px rgba(42,140,255,0.14),0 2px 8px rgba(0,0,0,0.06)');
+  }
+}
+
+/* ── INIT ── */
+loadHistory();
+renderHistoryList();
+fetchData();
+</script>
+</body>
+</html>

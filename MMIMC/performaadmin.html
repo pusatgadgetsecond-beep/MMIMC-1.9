@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard Monitoring — Mutiara Group</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ─────────────────────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────────────────────── */
+:root {
+  --c:        #00C6FF;
+  --c2:       #0072FF;
+  --pink:     #FF6BCB;
+  --green:    #22C55E;
+  --yellow:   #F59E0B;
+  --red:      #EF4444;
+  --purple:   #A78BFA;
+ 
+  --bg:       #05101E;
+  --bg2:      #091525;
+  --bg3:      #0D1F35;
+  --card:     rgba(255,255,255,0.055);
+  --card-h:   rgba(255,255,255,0.09);
+  --border:   rgba(0,198,255,0.15);
+  --border2:  rgba(0,198,255,0.35);
+  --t1:       #E8F4FF;
+  --t2:       rgba(232,244,255,0.6);
+  --t3:       rgba(232,244,255,0.3);
+ 
+  --sb: 240px;
+  --r:  14px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --tx: all 0.22s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"] {
+  --bg:    #E8F4FF;
+  --bg2:   #D8EEFF;
+  --bg3:   #F0F8FF;
+  --card:  rgba(255,255,255,0.65);
+  --card-h:rgba(255,255,255,0.85);
+  --border:rgba(0,114,255,0.2);
+  --border2:rgba(0,114,255,0.5);
+  --t1:    #08172E;
+  --t2:    rgba(8,23,46,0.65);
+  --t3:    rgba(8,23,46,0.35);
+  --bg-grad: linear-gradient(135deg,#C8E8FF,#DDEFFF,#F0E8FF);
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   BASE
+───────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--t1);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.5;
+}
+[data-theme="light"] body{
+  background:linear-gradient(135deg,#C8E8FF 0%,#DDEFFF 50%,#F0E8FF 100%);
+}
+button,select,input{font-family:inherit}
+ 
+/* ─────────────────────────────────────────────────────────
+   BG GLOW
+───────────────────────────────────────────────────────── */
+.bg-glow{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.glow{
+  position:absolute;border-radius:50%;filter:blur(100px);opacity:.12;
+  animation:glowFloat 18s ease-in-out infinite;
+}
+.glow1{width:500px;height:500px;background:#00C6FF;top:-150px;left:-100px;}
+.glow2{width:400px;height:400px;background:#FF6BCB;top:40%;right:-120px;animation-delay:-7s;}
+.glow3{width:350px;height:350px;background:#0072FF;bottom:-100px;left:35%;animation-delay:-12s;}
+@keyframes glowFloat{
+  0%,100%{transform:translate(0,0) scale(1)}
+  40%{transform:translate(24px,-32px) scale(1.06)}
+  70%{transform:translate(-18px,22px) scale(0.94)}
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   SHELL
+───────────────────────────────────────────────────────── */
+.shell{display:flex;min-height:100vh;position:relative;z-index:1}
+ 
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR
+───────────────────────────────────────────────────────── */
+.sidebar{
+  width:var(--sb);min-height:100vh;
+  position:fixed;top:0;left:0;bottom:0;z-index:200;
+  background:rgba(5,16,30,0.85);
+  backdrop-filter:blur(28px) saturate(180%);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transition:transform .3s ease;
+  overflow-y:auto;overflow-x:hidden;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+ 
+.sb-logo{
+  padding:22px 18px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:11px;
+}
+.sb-logo-icon{
+  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--c),var(--pink));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;box-shadow:0 0 20px rgba(0,198,255,0.35);
+}
+.sb-logo-text{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;color:var(--t1);line-height:1.3}
+.sb-logo-text small{display:block;font-size:9.5px;font-weight:500;color:var(--c);letter-spacing:.8px;text-transform:uppercase}
+ 
+.sb-nav{flex:1;padding:14px 10px}
+.sb-label{
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;
+  color:var(--t3);padding:10px 10px 6px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  cursor:pointer;transition:var(--tx);
+  color:var(--t2);font-size:13px;font-weight:500;
+  border:1px solid transparent;margin-bottom:2px;
+  position:relative;overflow:hidden;
+}
+.sb-item:hover{background:var(--card-h);color:var(--t1)}
+.sb-item.active{
+  background:rgba(0,198,255,0.12);
+  color:var(--c);
+  border-color:var(--border2);
+  box-shadow:0 0 16px rgba(0,198,255,0.12);
+}
+.sb-icon{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;
+}
+.sb-item.active .sb-icon{background:rgba(0,198,255,0.2)}
+ 
+.sb-footer{
+  padding:14px 10px 18px;
+  border-top:1px solid var(--border);
+  font-size:10.5px;color:var(--t3);text-align:center;line-height:1.8;
+}
+.sb-footer span{color:var(--c)}
+ 
+/* ─────────────────────────────────────────────────────────
+   MAIN
+───────────────────────────────────────────────────────── */
+.main{
+  margin-left:var(--sb);flex:1;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+ 
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  height:62px;display:flex;align-items:center;gap:12px;
+  padding:0 24px;
+  background:rgba(5,16,30,0.78);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] .topbar{background:rgba(210,235,255,0.8)}
+.ham-btn{
+  display:none;width:34px;height:34px;border-radius:8px;
+  border:1px solid var(--border);background:var(--card);
+  align-items:center;justify-content:center;
+  cursor:pointer;font-size:14px;color:var(--t1);flex-shrink:0;
+}
+.topbar-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:16px;font-weight:700;
+  background:linear-gradient(90deg,var(--c),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-live{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;
+  background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);color:#22C55E;
+}
+.live-dot{width:6px;height:6px;background:#22C55E;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.tb-btn{
+  width:36px;height:36px;border-radius:9px;
+  border:1px solid var(--border);background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:14px;color:var(--t2);transition:var(--tx);
+}
+.tb-btn:hover{background:var(--card-h);color:var(--c)}
+.tb-refresh{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:99px;font-size:11px;
+  background:var(--card);border:1px solid var(--border);color:var(--t3);cursor:pointer;
+  transition:var(--tx);
+}
+.tb-refresh:hover{border-color:var(--c);color:var(--c)}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+ 
+/* PAGE CONTENT */
+.page-wrap{flex:1;padding:22px 24px}
+.page{display:none}
+.page.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+ 
+/* ─────────────────────────────────────────────────────────
+   GLASS CARD
+───────────────────────────────────────────────────────── */
+.card{
+  background:var(--card);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  box-shadow:var(--shadow);
+  transition:var(--tx);
+}
+.card:hover{border-color:var(--border2)}
+.card-pad{padding:20px}
+ 
+/* ─────────────────────────────────────────────────────────
+   SECTION HEADER
+───────────────────────────────────────────────────────── */
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;flex-wrap:wrap;gap:10px;
+}
+.sec-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:14px;font-weight:700;color:var(--t1);
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::before{
+  content:'';width:3px;height:16px;border-radius:3px;
+  background:linear-gradient(to bottom,var(--c),var(--pink));
+  display:inline-block;flex-shrink:0;
+}
+.sec-badge{
+  font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;
+  background:rgba(0,198,255,0.1);color:var(--c);border:1px solid var(--border2);
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   STAT CARDS GRID
+───────────────────────────────────────────────────────── */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:14px;margin-bottom:20px;
+}
+.stat-card{
+  padding:18px 20px;cursor:default;position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:'';position:absolute;top:-30%;right:-20%;
+  width:100px;height:100px;border-radius:50%;filter:blur(36px);opacity:.3;
+  transition:var(--tx);
+}
+.stat-card:hover::after{opacity:.55;transform:scale(1.2)}
+.stat-card:nth-child(1)::after{background:var(--c)}
+.stat-card:nth-child(2)::after{background:var(--pink)}
+.stat-card:nth-child(3)::after{background:var(--green)}
+.stat-card:nth-child(4)::after{background:var(--yellow)}
+.stat-card:nth-child(5)::after{background:var(--purple)}
+.stat-card:nth-child(6)::after{background:var(--red)}
+ 
+.s-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--t3);margin-bottom:8px;position:relative;z-index:1}
+.s-val{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:28px;font-weight:800;line-height:1;margin-bottom:6px;
+  position:relative;z-index:1;
+}
+.s-val.c1{color:var(--c)}
+.s-val.c2{color:var(--pink)}
+.s-val.c3{color:var(--green)}
+.s-val.c4{color:var(--yellow)}
+.s-val.c5{color:var(--purple)}
+.s-val.c6{color:var(--red)}
+.s-sub{font-size:11px;color:var(--t3);position:relative;z-index:1}
+.s-icon{position:absolute;bottom:14px;right:16px;font-size:36px;opacity:.07;z-index:0}
+ 
+/* ─────────────────────────────────────────────────────────
+   STATUS BADGE
+───────────────────────────────────────────────────────── */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;
+}
+.badge-achieved  {background:rgba(34,197,94,.14); color:#22C55E; border:1px solid rgba(34,197,94,.3)}
+.badge-excellent {background:rgba(0,198,255,.14);  color:#00C6FF; border:1px solid rgba(0,198,255,.3)}
+.badge-missed    {background:rgba(239,68,68,.14);  color:#EF4444; border:1px solid rgba(239,68,68,.3)}
+.badge-process   {background:rgba(245,158,11,.14); color:#F59E0B; border:1px solid rgba(245,158,11,.3)}
+.badge-libur     {background:rgba(167,139,250,.14);color:#A78BFA; border:1px solid rgba(167,139,250,.3)}
+.badge-neutral   {background:rgba(255,255,255,.07);color:var(--t3);border:1px solid var(--border)}
+ 
+/* ─────────────────────────────────────────────────────────
+   TABLE
+───────────────────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap::-webkit-scrollbar{height:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:500px}
+thead th{
+  padding:9px 13px;text-align:left;
+  font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--t3);background:rgba(255,255,255,.04);
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+thead th:first-child{border-radius:8px 0 0 0}
+thead th:last-child{border-radius:0 8px 0 0}
+tbody tr{border-bottom:1px solid rgba(0,198,255,0.05);transition:background .15s}
+tbody tr:hover{background:rgba(0,198,255,0.04)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:9px 13px;color:var(--t2);vertical-align:middle;white-space:nowrap}
+tbody td:first-child{color:var(--t1);font-weight:600}
+.num-cell{font-variant-numeric:tabular-nums;font-weight:600}
+.num-pos{color:var(--green)}
+.num-neg{color:var(--red)}
+.num-hi{color:var(--c);font-weight:700}
+ 
+/* Progress bar */
+.pbar-wrap{width:80px;height:5px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+.pbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c),var(--pink));transition:width .8s ease}
+ 
+/* ─────────────────────────────────────────────────────────
+   TARGET SECTION
+───────────────────────────────────────────────────────── */
+.target-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.target-card{padding:18px 20px}
+.t-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:4px}
+.t-row{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.t-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;color:var(--t1)}
+.t-pct{font-size:13px;font-weight:600;color:var(--c)}
+.t-bar-bg{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.t-bar-fill{height:100%;border-radius:99px;transition:width .8s ease}
+.t-bar-fill.b1{background:linear-gradient(90deg,#00C6FF,#0072FF)}
+.t-bar-fill.b2{background:linear-gradient(90deg,#FF6BCB,#A78BFA)}
+.t-bar-fill.b3{background:linear-gradient(90deg,#22C55E,#0072FF)}
+.t-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+ 
+/* ─────────────────────────────────────────────────────────
+   CHARTS
+───────────────────────────────────────────────────────── */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px}
+.chart-h{position:relative;height:210px}
+@media(max-width:800px){.chart-grid{grid-template-columns:1fr}}
+ 
+/* ─────────────────────────────────────────────────────────
+   REKAP HOST TABLE
+───────────────────────────────────────────────────────── */
+.host-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:20px}
+.host-card{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.host-top{display:flex;align-items:center;gap:10px}
+.host-avatar{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:14px;
+  color:#000;flex-shrink:0;
+}
+.host-name{font-weight:700;font-size:13px;color:var(--t1)}
+.host-role{font-size:10.5px;color:var(--t3)}
+.host-stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.host-stat{text-align:center}
+.host-stat .hs-v{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:800;color:var(--t1)}
+.host-stat .hs-l{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.host-progress{
+  display:flex;align-items:center;gap:8px;
+  padding-top:8px;border-top:1px solid var(--border);
+}
+.hp-label{font-size:10.5px;color:var(--t3);flex-shrink:0}
+.hp-bar{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.hp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c),var(--pink))}
+.hp-pct{font-size:11px;font-weight:700;color:var(--c);flex-shrink:0}
+ 
+/* ─────────────────────────────────────────────────────────
+   PERFORMA CHAT TABLE
+───────────────────────────────────────────────────────── */
+.chat-table-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border)}
+ 
+/* ─────────────────────────────────────────────────────────
+   BUTTONS
+───────────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:99px;
+  font-size:12px;font-weight:600;cursor:pointer;
+  border:1px solid transparent;transition:var(--tx);
+}
+.btn-glass{background:var(--card);border-color:var(--border);color:var(--t2)}
+.btn-glass:hover{background:var(--card-h);border-color:var(--c);color:var(--c)}
+.btn-primary{background:linear-gradient(135deg,var(--c),var(--c2));color:#fff;font-weight:700;box-shadow:0 0 20px rgba(0,198,255,.25)}
+.btn-primary:hover{box-shadow:0 0 30px rgba(0,198,255,.45);transform:translateY(-1px)}
+ 
+/* ─────────────────────────────────────────────────────────
+   FILTER ROW
+───────────────────────────────────────────────────────── */
+.filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filter-input{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:99px;padding:7px 14px;
+  font-size:12.5px;color:var(--t1);outline:none;transition:var(--tx);
+}
+.filter-input::placeholder{color:var(--t3)}
+.filter-input:focus{border-color:var(--c);box-shadow:0 0 0 3px rgba(0,198,255,.1)}
+.filter-select{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:99px;padding:7px 14px;
+  font-size:12.5px;color:var(--t1);outline:none;cursor:pointer;transition:var(--tx);
+}
+.filter-select option{background:var(--bg2)}
+.filter-select:focus{border-color:var(--c)}
+ 
+/* ─────────────────────────────────────────────────────────
+   PAGINATION
+───────────────────────────────────────────────────────── */
+.pag{display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px}
+.pag-info{font-size:11.5px;color:var(--t3)}
+.pag-btns{display:flex;gap:5px}
+.pag-btn{
+  width:30px;height:30px;border-radius:7px;
+  border:1px solid var(--border);background:var(--card);
+  color:var(--t2);font-size:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:var(--tx);
+}
+.pag-btn:hover,.pag-btn.on{background:var(--card-h);border-color:var(--c);color:var(--c)}
+.pag-btn:disabled{opacity:.3;pointer-events:none}
+ 
+/* ─────────────────────────────────────────────────────────
+   LEADERBOARD
+───────────────────────────────────────────────────────── */
+.lb-list{display:flex;flex-direction:column;gap:8px}
+.lb-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:11px;
+  background:var(--card);border:1px solid var(--border);transition:var(--tx);
+}
+.lb-item:hover{background:var(--card-h);border-color:var(--border2)}
+.lb-rank{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:18px;font-weight:800;width:30px;text-align:center;flex-shrink:0;
+}
+.r1{color:#F59E0B;text-shadow:0 0 16px rgba(245,158,11,.6)}
+.r2{color:#94A3B8}
+.r3{color:#CD7F32}
+.rn{color:var(--t3);font-size:13px}
+.lb-av{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;color:#000;flex-shrink:0;
+  font-family:'Space Grotesk',sans-serif;
+}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:600;font-size:13px;color:var(--t1)}
+.lb-sub{font-size:10.5px;color:var(--t3);margin-top:1px}
+.lb-score{text-align:right;flex-shrink:0}
+.lb-sv{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:800;color:var(--c)}
+.lb-sl{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px}
+ 
+/* ─────────────────────────────────────────────────────────
+   LOADING
+───────────────────────────────────────────────────────── */
+.loading-ov{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(5,16,30,.82);
+  backdrop-filter:blur(12px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .4s ease;
+}
+.loading-ov.hidden{opacity:0;pointer-events:none}
+.loader{
+  width:44px;height:44px;border-radius:50%;
+  border:3px solid rgba(0,198,255,.15);
+  border-top-color:var(--c);border-right-color:var(--pink);
+  animation:spin .7s linear infinite;
+}
+.loading-ov p{font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--t2);letter-spacing:2px;text-transform:uppercase}
+ 
+/* ─────────────────────────────────────────────────────────
+   TOAST
+───────────────────────────────────────────────────────── */
+.toast-box{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:rgba(9,21,37,.95);
+  backdrop-filter:blur(20px);border-radius:11px;
+  padding:12px 16px;display:flex;align-items:center;gap:10px;
+  border:1px solid var(--border);
+  min-width:260px;max-width:340px;
+  font-size:12.5px;color:var(--t1);
+  box-shadow:var(--shadow);
+  animation:toIn .35s cubic-bezier(.34,1.56,.64,1) both;
+  pointer-events:all;
+}
+.toast.hiding{animation:toOut .25s ease both}
+@keyframes toIn{from{opacity:0;transform:translateX(100%) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toOut{from{opacity:1}to{opacity:0;transform:translateX(80%)}}
+.toast-icon{font-size:16px;flex-shrink:0}
+.toast.ok{border-color:rgba(34,197,94,.35)}.toast.ok .toast-icon{color:var(--green)}
+.toast.info{border-color:var(--border2)}.toast.info .toast-icon{color:var(--c)}
+.toast.warn{border-color:rgba(245,158,11,.35)}.toast.warn .toast-icon{color:var(--yellow)}
+.toast.err{border-color:rgba(239,68,68,.35)}.toast.err .toast-icon{color:var(--red)}
+ 
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR OVERLAY MOBILE
+───────────────────────────────────────────────────────── */
+.sb-ov{display:none;position:fixed;inset:0;z-index:199;background:rgba(5,16,30,.6);backdrop-filter:blur(4px)}
+ 
+/* ─────────────────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────────────────── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:4px 0 40px rgba(0,0,0,.6)}
+  .sb-ov{display:block}
+  .main{margin-left:0}
+  .ham-btn{display:flex}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .page-wrap{padding:14px 16px}
+  .topbar{padding:0 14px;height:56px}
+}
+</style>
+</head>
+<body>
+ 
+<!-- BG -->
+<div class="bg-glow">
+  <div class="glow glow1"></div>
+  <div class="glow glow2"></div>
+  <div class="glow glow3"></div>
+</div>
+ 
+<!-- Loading -->
+<div class="loading-ov" id="loadOv">
+  <div class="loader"></div>
+  <p>Memuat Data...</p>
+</div>
+ 
+<!-- Toasts -->
+<div class="toast-box" id="toastBox"></div>
+ 
+<!-- Sidebar Overlay -->
+<div class="sb-ov" id="sbOv"></div>
+ 
+<div class="shell">
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🌟</div>
+    <div class="sb-logo-text">
+      Mutiara Group
+      <small>Admin Performance</small>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-label">Utama</div>
+    <div class="sb-item active" data-page="dashboard">
+      <div class="sb-icon">📊</div><span>Dashboard</span>
+    </div>
+    <div class="sb-item" data-page="offline">
+      <div class="sb-icon">🏪</div><span>Penjualan Offline</span>
+    </div>
+    <div class="sb-item" data-page="online">
+      <div class="sb-icon">🛒</div><span>Penjualan Online</span>
+    </div>
+    <div class="sb-item" data-page="harian">
+      <div class="sb-icon">📋</div><span>Harian Online Shop</span>
+    </div>
+    <div class="sb-label" style="margin-top:8px">Live & Chat</div>
+    <div class="sb-item" data-page="live-bulan">
+      <div class="sb-icon">🎥</div><span>Live Bulanan</span>
+    </div>
+    <div class="sb-item" data-page="live-harian">
+      <div class="sb-icon">⏱️</div><span>Live Harian</span>
+    </div>
+    <div class="sb-item" data-page="chat">
+      <div class="sb-icon">💬</div><span>Performa Chat</span>
+    </div>
+    <div class="sb-label" style="margin-top:8px">Analitik</div>
+    <div class="sb-item" data-page="leaderboard">
+      <div class="sb-icon">🏆</div><span>Leaderboard</span>
+    </div>
+  </nav>
+  <div class="sb-footer">
+    v3.0 &nbsp;·&nbsp; Mutiara Group<br/>
+    <span>Dashboard Monitoring</span>
+  </div>
+</aside>
+ 
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+ 
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="ham-btn" id="hamBtn">☰</div>
+    <div class="topbar-title" id="pgTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div class="tb-live"><div class="live-dot"></div>Live Data</div>
+      <div class="tb-refresh" id="refreshBtn" onclick="fetchAll(true)">
+        <span id="spinIcon" style="display:inline-block">↻</span>
+        <span id="refreshLabel">Refresh</span>
+      </div>
+      <div class="tb-btn" id="themeBtn" title="Ganti Tema">🌙</div>
+    </div>
+  </header>
+ 
+  <!-- Pages -->
+  <div class="page-wrap">
+ 
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid" id="dashStats"></div>
+      <div class="chart-grid">
+        <div class="card card-pad">
+          <div class="sec-head">
+            <div class="sec-title">Penjualan Offline — Trend Bulanan</div>
+          </div>
+          <div class="chart-h"><canvas id="chartOffline"></canvas></div>
+        </div>
+        <div class="card card-pad">
+          <div class="sec-head">
+            <div class="sec-title">Status Target</div>
+          </div>
+          <div class="chart-h"><canvas id="chartPie"></canvas></div>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="sec-head">
+          <div class="sec-title">Pencapaian Target — Live Host</div>
+          <div class="sec-badge" id="dashLiveMonth">Bulan Ini</div>
+        </div>
+        <div class="chart-h"><canvas id="chartLive"></canvas></div>
+      </div>
+    </div>
+ 
+    <!-- ═══ PENJUALAN OFFLINE ═══ -->
+    <div class="page" id="page-offline">
+      <!-- Summary cards -->
+      <div class="target-grid" id="offlineSummary"></div>
+      <div class="card card-pad">
+        <div class="sec-head">
+          <div class="sec-title">Penjualan Offline Perbulan</div>
+          <div class="sec-badge" id="offlineBulan"></div>
+        </div>
+        <div class="filter-row">
+          <input class="filter-input" id="offlineSearch" placeholder="🔍 Cari toko..." oninput="renderOffline()" style="flex:1;min-width:160px">
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Toko</th>
+                <th>Target</th>
+                <th>Terjual</th>
+                <th>Sisa</th>
+                <th>Persentase</th>
+                <th>Progress</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbOffline"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ═══ PENJUALAN ONLINE ═══ -->
+    <div class="page" id="page-online">
+      <div class="target-grid" id="onlineSummary"></div>
+      <div class="card card-pad">
+        <div class="sec-head">
+          <div class="sec-title">Penjualan Online Shop Perbulan</div>
+          <div class="sec-badge" id="onlineBulan"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Toko</th>
+                <th>Target</th>
+                <th>Terjual</th>
+                <th>Sisa</th>
+                <th>Persentase</th>
+                <th>Progress</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbOnline"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ═══ HARIAN ONLINE SHOP ═══ -->
+    <div class="page" id="page-harian">
+      <div class="card card-pad">
+        <div class="sec-head">
+          <div class="sec-title">Penjualan Harian Online Shop</div>
+          <div class="sec-badge" id="harianTgl"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Admin</th>
+                <th>Platform / Toko</th>
+                <th>Online</th>
+                <th>Terjual</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbHarian"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ═══ LIVE BULANAN ═══ -->
+    <div class="page" id="page-live-bulan">
+      <!-- Summary cards bulanan -->
+      <div class="target-grid" id="liveBulanSummary"></div>
+      <div class="card card-pad" style="margin-bottom:16px">
+        <div class="sec-head">
+          <div class="sec-title">Target Jam Tayang Live Perbulan</div>
+          <div class="sec-badge" id="liveBulanBadge">Target: 60:00:00</div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Host</th>
+                <th>Target</th>
+                <th>Total Jam</th>
+                <th>Sisa</th>
+                <th>Persentase</th>
+                <th>Progress</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbLiveBulan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ═══ LIVE HARIAN ═══ -->
+    <div class="page" id="page-live-harian">
+      <div class="card card-pad">
+        <div class="sec-head">
+          <div class="sec-title">Target Jam Tayang Live Harian</div>
+          <div class="sec-badge" id="liveHarianTgl"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Host</th>
+                <th>Target</th>
+                <th>Total Jam</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbLiveHarian"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ═══ PERFORMA CHAT ═══ -->
+    <div class="page" id="page-chat">
+      <div class="card card-pad">
+        <div class="sec-head">
+          <div class="sec-title">Performa Chat Admin</div>
+          <div class="sec-badge" id="chatTgl"></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Admin</th>
+                <th>E-Commerce</th>
+                <th>Platform</th>
+                <th>Target</th>
+                <th>Performa</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbChat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ═══ LEADERBOARD ═══ -->
+    <div class="page" id="page-leaderboard">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card card-pad">
+          <div class="sec-head"><div class="sec-title">Top Live Host</div></div>
+          <div class="lb-list" id="lbLive"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="sec-head"><div class="sec-title">Top Performa Chat</div></div>
+          <div class="lb-list" id="lbChat"></div>
+        </div>
+      </div>
+    </div>
+ 
+  </div><!-- /page-wrap -->
+</div><!-- /main -->
+</div><!-- /shell -->
+ 
+<script>
+'use strict';
+/* =========================================================
+   CONFIG — sesuaikan API URL ke SheetDB Anda
+========================================================= */
+const API = 'https://sheetdb.io/api/v1/p30ituknd5h8k';
+ 
+/* Sheet names — sesuaikan dengan nama tab di Google Sheet */
+const SHEETS = {
+  penjualan: 'Penjualan Harian Mutiara Grup',   // Tab: data offline bulanan
+  online:    'Penjualan Harian Online Shop',      // Tab: data online shop
+  live:      'Performa Jam Tayang Live Mutiara',  // Tab: performa live host
+};
+ 
+/* =========================================================
+   DATA STORE — semua data sheet disimpan di sini
+========================================================= */
+const D = {
+  penjualan: [],   // [{Tanggal, "Toko/Admin", Target, Terjual, Sisa, Persen, Status, ...}]
+  online:    [],
+  live:      [],
+};
+ 
+/* =========================================================
+   TEMA
+========================================================= */
+let isDark = localStorage.getItem('mg_theme') !== 'light';
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+}
+document.getElementById('themeBtn').onclick = () => { isDark = !isDark; localStorage.setItem('mg_theme', isDark?'dark':'light'); applyTheme(); renderCharts(); };
+applyTheme();
+ 
+/* =========================================================
+   UTILS
+========================================================= */
+const $ = id => document.getElementById(id);
+const fmt = n => { const v = parseFloat(n)||0; return v.toLocaleString('id-ID'); };
+const fmtPct = v => { const n = parseFloat(v)||0; return n.toFixed(1)+'%'; };
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ 
+/* Parse percentage strings like "21%" → 21 */
+function parsePct(s) {
+  if (!s) return 0;
+  return parseFloat(String(s).replace('%','').replace(',','.')) || 0;
+}
+ 
+/* Convert jam "HH:MM:SS" string to total seconds */
+function timeToSec(s) {
+  if (!s || s==='-') return 0;
+  const p = String(s).split(':');
+  if (p.length === 3) return +p[0]*3600 + +p[1]*60 + +p[2];
+  return 0;
+}
+/* Seconds → "HH:MM:SS" */
+function secToTime(s) {
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+ 
+/* Status badge HTML */
+function badge(status) {
+  const s = String(status||'').trim().toLowerCase();
+  if (s === 'achieved')      return `<span class="badge badge-achieved">✓ Achieved</span>`;
+  if (s === 'excellent')     return `<span class="badge badge-excellent">★ Excellent</span>`;
+  if (s === 'missed target') return `<span class="badge badge-missed">✗ Missed</span>`;
+  if (s === 'under process') return `<span class="badge badge-process">⏳ Under Process</span>`;
+  if (s === 'libur')         return `<span class="badge badge-libur">🌙 Libur</span>`;
+  if (!status || s === ''|| s === '-') return `<span class="badge badge-neutral">—</span>`;
+  return `<span class="badge badge-process">${esc(status)}</span>`;
+}
+ 
+const HOST_COLORS = {
+  'Sofi':'#00C6FF','Sofia':'#00C6FF',
+  'Eka':'#FF6BCB',
+  'Nadira':'#22C55E',
+  'Sifa':'#F59E0B',
+  'Karina':'#A78BFA','Karin':'#A78BFA',
+  'Meme':'#EF4444',
+};
+function hostColor(name) {
+  return HOST_COLORS[name] || '#64748B';
+}
+const STORE_COLORS = ['#00C6FF','#FF6BCB','#22C55E','#F59E0B','#A78BFA','#EF4444','#38BDF8','#FB923C'];
+ 
+/* =========================================================
+   FETCH
+========================================================= */
+async function fetchSheet(name) {
+  const r = await fetch(`${API}?sheet=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} — ${name}`);
+  return r.json();
+}
+ 
+async function fetchAll(manual = false) {
+  if (manual) { $('spinIcon').style.animation = 'spin .7s linear infinite'; $('refreshLabel').textContent = '...'; }
+  showLoad(true);
+  let usedDummy = false;
+  try {
+    const [rP, rO, rL] = await Promise.allSettled([
+      fetchSheet(SHEETS.penjualan),
+      fetchSheet(SHEETS.online),
+      fetchSheet(SHEETS.live),
+    ]);
+    if (rP.status === 'fulfilled' && Array.isArray(rP.value) && rP.value.length) D.penjualan = rP.value;
+    else { usedDummy = true; }
+    if (rO.status === 'fulfilled' && Array.isArray(rO.value) && rO.value.length) D.online = rO.value;
+    else usedDummy = true;
+    if (rL.status === 'fulfilled' && Array.isArray(rL.value) && rL.value.length) D.live = rL.value;
+    else usedDummy = true;
+    if (usedDummy) loadDummy();
+  } catch(e) {
+    loadDummy();
+    toast('API tidak tersedia — menampilkan data contoh', 'warn');
+  } finally {
+    showLoad(false);
+    renderAll();
+    if (manual) { $('spinIcon').style.animation = ''; $('refreshLabel').textContent = 'Refresh'; }
+    if (!usedDummy && manual) toast('Data berhasil diperbarui', 'ok');
+  }
+}
+ 
+/* =========================================================
+   DUMMY DATA — struktur sesuai screenshot
+========================================================= */
+function loadDummy() {
+  /* ── Penjualan Offline / Online Bulanan ── */
+  D.penjualan = [
+    /* Offline Perbulan — key: Jenis="Offline", Toko, Target, Terjual, Status */
+    { Jenis:'Offline', Toko:'Intan Mutiara',   Target:'600',  Terjual:'128', Status:'Under Process' },
+    { Jenis:'Offline', Toko:'Tiga Mutiara',    Target:'500',  Terjual:'181', Status:'Under Process' },
+    { Jenis:'Offline', Toko:'Mutiara Flasher', Target:'550',  Terjual:'55',  Status:'Under Process' },
+    /* Online Perbulan */
+    { Jenis:'Online',  Toko:'Intan Mutiara',   Target:'1200', Terjual:'614', Status:'Under Process' },
+    { Jenis:'Online',  Toko:'Mutiara Flasher', Target:'1000', Terjual:'433', Status:'Under Process' },
+    { Jenis:'Online',  Toko:'Tiga Mutiara',    Target:'-',    Terjual:'0',   Status:'Under Process' },
+  ];
+ 
+  /* ── Penjualan Harian Online Shop ── */
+  D.online = [
+    /* Tanggal: 27/05/2026 */
+    { Tanggal:'27/05/2026', Admin:'Lutfi',  Online:'Shopee 1',  Terjual:'21', Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Shopee 4',  Terjual:'7',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'Hakqi',  Online:'Shopee 14', Terjual:'0',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Lazada 7',  Terjual:'0',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Shopee 8',  Terjual:'0',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Shopee 9',  Terjual:'0',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'Haykal', Online:'Akulaku 1', Terjual:'0',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Shopee 13', Terjual:'1',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'Karin',  Online:'Tokped 5',  Terjual:'1',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Akulaku 5', Terjual:'0',  Status:'' },
+    { Tanggal:'27/05/2026', Admin:'',       Online:'Shopee 12', Terjual:'0',  Status:'' },
+  ];
+ 
+  /* ── Performa Live — Bulanan & Harian ── */
+  D.live = [
+    /* Bulanan — key: Jenis='Bulanan', Host, Target, TotalJam, Status */
+    { Jenis:'Bulanan', Host:'Sofi',   Target:'60:00:00', TotalJam:'46:30:00', Status:'Under Process' },
+    { Jenis:'Bulanan', Host:'Eka',    Target:'60:00:00', TotalJam:'38:10:00', Status:'Under Process' },
+    { Jenis:'Bulanan', Host:'Nadira', Target:'60:00:00', TotalJam:'42:00:00', Status:'Under Process' },
+    { Jenis:'Bulanan', Host:'Sifa',   Target:'60:00:00', TotalJam:'44:00:00', Status:'Under Process' },
+    { Jenis:'Bulanan', Host:'Karina', Target:'60:00:00', TotalJam:'64:30:00', Status:'Achieved' },
+    { Jenis:'Bulanan', Host:'Meme',   Target:'60:00:00', TotalJam:'64:00:00', Status:'Achieved' },
+    /* Harian — 28/05/2026 */
+    { Jenis:'Harian',  Host:'Sofi',   Tanggal:'28/05/2026', Target:'2:00:00', TotalJam:'0:00:00', Status:'Missed Target' },
+    { Jenis:'Harian',  Host:'Eka',    Tanggal:'28/05/2026', Target:'2:00:00', TotalJam:'0:00:00', Status:'Missed Target' },
+    { Jenis:'Harian',  Host:'Nadira', Tanggal:'28/05/2026', Target:'2:00:00', TotalJam:'0:00:00', Status:'Missed Target' },
+    { Jenis:'Harian',  Host:'Sifa',   Tanggal:'28/05/2026', Target:'2:00:00', TotalJam:'0:00:00', Status:'Missed Target' },
+    { Jenis:'Harian',  Host:'Karina', Tanggal:'28/05/2026', Target:'2:00:00', TotalJam:'0:00:00', Status:'Missed Target' },
+    { Jenis:'Harian',  Host:'Meme',   Tanggal:'28/05/2026', Target:'2:00:00', TotalJam:'0:00:00', Status:'Missed Target' },
+    /* Performa Chat — 25/05/2026 */
+    { Jenis:'Chat', Admin:'Lutfi',  Ecommerce:'Shopee 1',  Taget:'88.00%', Performa:'89.54%', Status:'Achieved'      },
+    { Jenis:'Chat', Admin:'Lutfi',  Ecommerce:'Shopee 4',  Taget:'88.00%', Performa:'86.81%', Status:'Missed Target' },
+    { Jenis:'Chat', Admin:'Hakqi',  Ecommerce:'Shopee 14', Taget:'88.00%', Performa:'81.82%', Status:'Missed Target' },
+    { Jenis:'Chat', Admin:'Hakqi',  Ecommerce:'Lazada 7',  Taget:'88.00%', Performa:'100.00%',Status:'Excellent'     },
+    { Jenis:'Chat', Admin:'Hakqi',  Ecommerce:'Shopee 8',  Taget:'88.00%', Performa:'91.85%', Status:'Missed Target' },
+    { Jenis:'Chat', Admin:'Haykal', Ecommerce:'Shopee 8',  Taget:'88.00%', Performa:'88.00%', Status:'Under Process' },
+    { Jenis:'Chat', Admin:'Haykal', Ecommerce:'Akulaku 1', Taget:'88.00%', Performa:'87.04%', Status:'Missed Target' },
+    { Jenis:'Chat', Admin:'Karin',  Ecommerce:'Shopee 13', Taget:'88.00%', Performa:'84.41%', Status:'Achieved'      },
+    { Jenis:'Chat', Admin:'Karin',  Ecommerce:'Tokped 5',  Taget:'88.00%', Performa:'100.00%',Status:'Excellent'     },
+    { Jenis:'Chat', Admin:'Karin',  Ecommerce:'Akulaku 5', Taget:'88.00%', Performa:'99.71%', Status:'Excellent'     },
+    { Jenis:'Chat', Admin:'Karin',  Ecommerce:'Shopee 12', Taget:'88.00%', Performa:'85.88%', Status:'Missed Target' },
+  ];
+}
+ 
+/* =========================================================
+   NORMALIZE — setelah fetch data asli dari SheetDB
+   Karena struktur sheet asli bisa berbeda, kita normalize di sini.
+   Sesuaikan key nama kolom dengan header di Google Sheet Anda.
+========================================================= */
+function normalizeData() {
+  /* Untuk data asli dari SheetDB, key kolom = header baris pertama sheet.
+     Contoh jika header sheet "Penjualan Harian Mutiara Grup" adalah:
+     Tanggal | Toko | Target | Terjual | Sisa | Persentase | Status | Jenis
+     Maka D.penjualan sudah dalam format yang benar.
+     
+     Jika format sheet berbeda, lakukan mapping di sini.
+     Saat ini data dummy sudah dalam format normalized.
+  */
+}
+ 
+/* =========================================================
+   RENDER ALL
+========================================================= */
+function renderAll() {
+  normalizeData();
+  renderDashboard();
+  renderOffline();
+  renderOnlinePage();
+  renderHarian();
+  renderLiveBulan();
+  renderLiveHarian();
+  renderChat();
+  renderLeaderboard();
+  renderCharts();
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────────────────────── */
+function renderDashboard() {
+  const offline = D.penjualan.filter(r => (r.Jenis||'').toLowerCase()==='offline' || r.Kategori==='Offline');
+  const onlineB = D.penjualan.filter(r => (r.Jenis||'').toLowerCase()==='online');
+  const liveBulan = D.live.filter(r => (r.Jenis||'').toLowerCase()==='bulanan');
+  const chat = D.live.filter(r => (r.Jenis||'').toLowerCase()==='chat');
+ 
+  const totalOfflineTerjual = offline.reduce((s,r) => s+parseInt(r.Terjual||0),0);
+  const totalOfflineTarget  = offline.reduce((s,r) => s+parseInt(r.Target||0),0);
+  const totalOnlineTerjual  = onlineB.reduce((s,r) => s+parseInt(r.Terjual||0),0);
+  const totalOnlineTarget   = onlineB.reduce((s,r) => s+parseInt(r.Target||0),0);
+  const achieved = [...offline,...onlineB].filter(r => (r.Status||'').toLowerCase()==='achieved').length;
+  const missed   = [...offline,...onlineB].filter(r => (r.Status||'').toLowerCase()==='missed target').length;
+  const liveAch  = liveBulan.filter(r => ['achieved','excellent'].includes((r.Status||'').toLowerCase())).length;
+  const chatExc  = chat.filter(r => (r.Status||'').toLowerCase()==='excellent').length;
+ 
+  const cards = [
+    { lbl:'Total Penjualan Offline', val:fmt(totalOfflineTerjual), sub:`Target: ${fmt(totalOfflineTarget)}`, c:'c1', icon:'🏪' },
+    { lbl:'Total Penjualan Online',  val:fmt(totalOnlineTerjual),  sub:`Target: ${fmt(totalOnlineTarget)}`,  c:'c2', icon:'🛒' },
+    { lbl:'Achieved Toko',           val:achieved,                  sub:'Toko mencapai target',              c:'c3', icon:'✅' },
+    { lbl:'Missed Target',           val:missed,                    sub:'Toko melewatkan target',            c:'c4', icon:'⚠️' },
+    { lbl:'Live Host Achieved',      val:liveAch,                   sub:`dari ${liveBulan.length} host`,     c:'c5', icon:'🎥' },
+    { lbl:'Chat Excellent',          val:chatExc,                   sub:'Performa chat terbaik',             c:'c6', icon:'💬' },
+  ];
+ 
+  $('dashStats').innerHTML = cards.map(c => `
+    <div class="card stat-card">
+      <div class="s-lbl">${c.lbl}</div>
+      <div class="s-val ${c.c}">${c.val}</div>
+      <div class="s-sub">${c.sub}</div>
+      <div class="s-icon">${c.icon}</div>
+    </div>
+  `).join('');
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   OFFLINE
+───────────────────────────────────────────────────────── */
+function renderOffline() {
+  const q = ($('offlineSearch')?.value||'').toLowerCase();
+  const data = D.penjualan.filter(r => {
+    const isOff = (r.Jenis||r.Kategori||'offline').toLowerCase().includes('offline');
+    if (!isOff) return false;
+    return !q || String(r.Toko||'').toLowerCase().includes(q);
+  });
+ 
+  // Period badge
+  const dates = data.map(r=>r.Bulan||r.Tanggal||r.Period||'').filter(Boolean);
+  $('offlineBulan').textContent = dates[0] || 'Perbulan';
+ 
+  // Summary cards
+  const total = data.reduce((s,r)=>s+parseInt(r.Terjual||0),0);
+  const target = data.reduce((s,r)=>s+parseInt(r.Target||0),0);
+  const pct = target>0 ? (total/target*100) : 0;
+  $('offlineSummary').innerHTML = `
+    <div class="card target-card">
+      <div class="t-label">Total Terjual (Offline)</div>
+      <div class="t-row"><span class="t-val">${fmt(total)}</span><span class="t-pct">${fmtPct(pct)}</span></div>
+      <div class="t-bar-bg"><div class="t-bar-fill b1" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="t-meta"><span>Target: ${fmt(target)}</span><span>Sisa: ${fmt(Math.max(target-total,0))}</span></div>
+    </div>
+    <div class="card target-card">
+      <div class="t-label">Toko Achieved vs Missed</div>
+      <div class="t-row">
+        <span class="t-val" style="color:var(--green)">${data.filter(r=>(r.Status||'').toLowerCase()==='achieved').length}</span>
+        <span style="color:var(--t3);font-size:14px">Achieved</span>
+        <span class="t-val" style="color:var(--red);margin-left:16px">${data.filter(r=>(r.Status||'').toLowerCase()==='missed target').length}</span>
+        <span style="color:var(--t3);font-size:14px">Missed</span>
+      </div>
+    </div>`;
+ 
+  $('tbOffline').innerHTML = data.length ? data.map(r => {
+    const terjual = parseInt(r.Terjual||0);
+    const target  = parseInt(r.Target||0) || '-';
+    const sisa    = typeof target === 'number' ? target - terjual : '-';
+    const pct     = typeof target==='number'&&target>0 ? terjual/target*100 : parsePct(r.Persentase);
+    return `<tr>
+      <td>${esc(r.Toko||'—')}</td>
+      <td class="num-cell">${fmt(target)}</td>
+      <td class="num-cell num-hi">${fmt(terjual)}</td>
+      <td class="num-cell ${sisa<0?'num-neg':'num-pos'}">${fmt(sisa)}</td>
+      <td class="num-cell">${fmtPct(pct)}</td>
+      <td style="min-width:100px"><div class="pbar-wrap"><div class="pbar-fill" style="width:${Math.min(pct,100)}%"></div></div></td>
+      <td>${badge(r.Status)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--t3)">Tidak ada data</td></tr>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   ONLINE BULANAN
+───────────────────────────────────────────────────────── */
+function renderOnlinePage() {
+  const data = D.penjualan.filter(r => (r.Jenis||'').toLowerCase()==='online');
+  const dates = data.map(r=>r.Bulan||r.Tanggal||'').filter(Boolean);
+  $('onlineBulan').textContent = dates[0] || 'Perbulan';
+ 
+  const total  = data.reduce((s,r)=>s+parseInt(r.Terjual||0),0);
+  const target = data.filter(r=>r.Target&&r.Target!=='-').reduce((s,r)=>s+parseInt(r.Target||0),0);
+  const pct    = target>0 ? total/target*100 : 0;
+  $('onlineSummary').innerHTML = `
+    <div class="card target-card">
+      <div class="t-label">Total Penjualan Online</div>
+      <div class="t-row"><span class="t-val">${fmt(total)}</span><span class="t-pct">${fmtPct(pct)}</span></div>
+      <div class="t-bar-bg"><div class="t-bar-fill b2" style="width:${Math.min(pct,100)}%"></div></div>
+      <div class="t-meta"><span>Target: ${fmt(target)}</span><span>Sisa: ${fmt(Math.max(target-total,0))}</span></div>
+    </div>`;
+ 
+  $('tbOnline').innerHTML = data.length ? data.map(r => {
+    const terjual = parseInt(r.Terjual||0);
+    const tgt     = r.Target==='-'?'-':parseInt(r.Target||0);
+    const sisa    = typeof tgt==='number' ? tgt-terjual : '-';
+    const p       = typeof tgt==='number'&&tgt>0 ? terjual/tgt*100 : parsePct(r.Persentase);
+    return `<tr>
+      <td>${esc(r.Toko||'—')}</td>
+      <td class="num-cell">${tgt==='-'?'—':fmt(tgt)}</td>
+      <td class="num-cell num-hi">${fmt(terjual)}</td>
+      <td class="num-cell ${sisa<0?'num-neg':typeof sisa==='number'?'num-pos':''}">${sisa==='-'?'—':fmt(sisa)}</td>
+      <td class="num-cell">${fmtPct(p)}</td>
+      <td style="min-width:100px"><div class="pbar-wrap"><div class="pbar-fill" style="width:${Math.min(p,100)}%"></div></div></td>
+      <td>${badge(r.Status)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--t3)">Tidak ada data</td></tr>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   HARIAN ONLINE SHOP
+───────────────────────────────────────────────────────── */
+function renderHarian() {
+  const data = D.online;
+  const tgl  = data.find(r=>r.Tanggal)?.Tanggal || new Date().toLocaleDateString('id-ID');
+  $('harianTgl').textContent = tgl;
+ 
+  let lastAdmin = '';
+  $('tbHarian').innerHTML = data.length ? data.map(r => {
+    const adminCell = r.Admin ? `<span style="font-weight:700;color:var(--c)">${esc(r.Admin)}</span>` : `<span style="color:var(--t3)">↳</span>`;
+    if (r.Admin) lastAdmin = r.Admin;
+    const terjual = parseInt(r.Terjual||0);
+    return `<tr>
+      <td>${adminCell}</td>
+      <td>${esc(r.Online||r.Platform||'—')}</td>
+      <td><span class="badge badge-neutral">${esc(r.Toko||r.Online||'—')}</span></td>
+      <td class="num-cell ${terjual>0?'num-hi':''}">${fmt(terjual)}</td>
+      <td>${badge(r.Status)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--t3)">Tidak ada data</td></tr>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   LIVE BULANAN
+───────────────────────────────────────────────────────── */
+function renderLiveBulan() {
+  const data = D.live.filter(r => (r.Jenis||'').toLowerCase()==='bulanan');
+  $('liveBulanBadge').textContent = `Target: ${data[0]?.Target||'60:00:00'}`;
+ 
+  // Summary cards per host
+  $('liveBulanSummary').innerHTML = data.map(r => {
+    const targetSec = timeToSec(r.Target||'60:00:00');
+    const totalSec  = timeToSec(r.TotalJam||'0:00:00');
+    const sisa      = targetSec - totalSec;
+    const pct       = targetSec > 0 ? totalSec/targetSec*100 : 0;
+    const color     = hostColor(r.Host);
+    return `<div class="card target-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:34px;height:34px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#000;flex-shrink:0">${(r.Host||'?')[0]}</div>
+        <div>
+          <div style="font-weight:700;font-size:13px">${esc(r.Host||'—')}</div>
+          <div style="font-size:10px;color:var(--t3)">Host Live</div>
+        </div>
+        <div style="margin-left:auto">${badge(r.Status)}</div>
+      </div>
+      <div class="t-row"><span class="t-val" style="font-size:18px">${r.TotalJam||'0:00:00'}</span><span class="t-pct">${fmtPct(pct)}</span></div>
+      <div class="t-bar-bg"><div class="t-bar-fill b3" style="width:${Math.min(pct,100)}%;background:${color}"></div></div>
+      <div class="t-meta"><span>Target: ${r.Target||'—'}</span><span>Sisa: ${sisa>0?secToTime(sisa):'0:00:00'}</span></div>
+    </div>`;
+  }).join('') || '<div class="card card-pad" style="color:var(--t3);text-align:center">Tidak ada data</div>';
+ 
+  // Table
+  $('tbLiveBulan').innerHTML = data.length ? data.map(r => {
+    const targetSec = timeToSec(r.Target||'60:00:00');
+    const totalSec  = timeToSec(r.TotalJam||'0:00:00');
+    const sisa      = targetSec - totalSec;
+    const pct       = targetSec > 0 ? totalSec/targetSec*100 : 0;
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:${hostColor(r.Host)};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#000;flex-shrink:0">${(r.Host||'?')[0]}</div>
+          ${esc(r.Host||'—')}
+        </div>
+      </td>
+      <td class="num-cell">${r.Target||'—'}</td>
+      <td class="num-cell num-hi">${r.TotalJam||'0:00:00'}</td>
+      <td class="num-cell ${sisa>0?'num-neg':''}">${sisa>0?'-'+secToTime(sisa):secToTime(-sisa)}</td>
+      <td class="num-cell">${fmtPct(pct)}</td>
+      <td style="min-width:100px"><div class="pbar-wrap"><div class="pbar-fill" style="width:${Math.min(pct,100)}%"></div></div></td>
+      <td>${badge(r.Status)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--t3)">Tidak ada data</td></tr>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   LIVE HARIAN
+───────────────────────────────────────────────────────── */
+function renderLiveHarian() {
+  const data = D.live.filter(r => (r.Jenis||'').toLowerCase()==='harian');
+  const tgl  = data.find(r=>r.Tanggal)?.Tanggal || new Date().toLocaleDateString('id-ID');
+  $('liveHarianTgl').textContent = tgl;
+  $('tbLiveHarian').innerHTML = data.length ? data.map(r => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;border-radius:50%;background:${hostColor(r.Host)};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#000;flex-shrink:0">${(r.Host||'?')[0]}</div>
+          ${esc(r.Host||'—')}
+        </div>
+      </td>
+      <td class="num-cell">${r.Target||'2:00:00'}</td>
+      <td class="num-cell num-hi">${r.TotalJam||'0:00:00'}</td>
+      <td>${badge(r.Status)}</td>
+    </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--t3)">Tidak ada data</td></tr>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   PERFORMA CHAT
+───────────────────────────────────────────────────────── */
+function renderChat() {
+  const data = D.live.filter(r => (r.Jenis||'').toLowerCase()==='chat');
+  const tgl  = new Date().toLocaleDateString('id-ID');
+  $('chatTgl').textContent = tgl;
+  $('tbChat').innerHTML = data.length ? data.map(r => {
+    const perf   = parsePct(r.Performa);
+    const target = parsePct(r.Taget||r.Target||'88');
+    const diff   = perf - target;
+    return `<tr>
+      <td>${r.Admin ? `<span style="font-weight:700;color:var(--c)">${esc(r.Admin)}</span>` : `<span style="color:var(--t3)">↳</span>`}</td>
+      <td>${esc(r.Ecommerce||r.Platform||'—')}</td>
+      <td><span class="badge badge-neutral">${esc(r.Ecommerce||r.Platform||'—')}</span></td>
+      <td class="num-cell">${r.Taget||r.Target||'88.00%'}</td>
+      <td class="num-cell ${diff>=0?'num-pos':'num-neg'}">${r.Performa||'—'}</td>
+      <td>${badge(r.Status)}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--t3)">Tidak ada data</td></tr>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   LEADERBOARD
+───────────────────────────────────────────────────────── */
+function renderLeaderboard() {
+  // Live Host leaderboard — by total jam
+  const liveBulan = D.live.filter(r => (r.Jenis||'').toLowerCase()==='bulanan')
+    .sort((a,b) => timeToSec(b.TotalJam||0) - timeToSec(a.TotalJam||0));
+ 
+  const grads = [
+    'linear-gradient(135deg,#00C6FF,#6DDCFF)',
+    'linear-gradient(135deg,#FF6BCB,#FFB3F0)',
+    'linear-gradient(135deg,#22C55E,#86EFAC)',
+    'linear-gradient(135deg,#F59E0B,#FCD34D)',
+    'linear-gradient(135deg,#A78BFA,#C4B5FD)',
+    'linear-gradient(135deg,#EF4444,#FCA5A5)',
+  ];
+ 
+  $('lbLive').innerHTML = liveBulan.slice(0,6).map((r,i) => {
+    const rankCls = i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+    const rankLbl = i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+    return `<div class="lb-item">
+      <div class="lb-rank ${rankCls}">${rankLbl}</div>
+      <div class="lb-av" style="background:${grads[i]}">${(r.Host||'?')[0]}</div>
+      <div class="lb-info">
+        <div class="lb-name">${esc(r.Host||'—')}</div>
+        <div class="lb-sub">Host Live · ${badge(r.Status)}</div>
+      </div>
+      <div class="lb-score">
+        <div class="lb-sv">${r.TotalJam||'0:00:00'}</div>
+        <div class="lb-sl">Total Jam</div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:var(--t3);text-align:center;padding:20px">Tidak ada data</div>';
+ 
+  // Chat leaderboard — by performa avg per admin
+  const chatData = D.live.filter(r => (r.Jenis||'').toLowerCase()==='chat');
+  const adminMap = {};
+  chatData.forEach(r => {
+    const a = r.Admin||'_';
+    if (!adminMap[a]) adminMap[a] = { admin:a, total:0, count:0, excellent:0 };
+    adminMap[a].total += parsePct(r.Performa);
+    adminMap[a].count++;
+    if ((r.Status||'').toLowerCase()==='excellent') adminMap[a].excellent++;
+  });
+  const chatLb = Object.values(adminMap)
+    .filter(a => a.admin!=='_')
+    .map(a => ({ ...a, avg: a.count>0 ? a.total/a.count : 0 }))
+    .sort((a,b) => b.avg-a.avg);
+ 
+  $('lbChat').innerHTML = chatLb.slice(0,6).map((r,i) => {
+    const rankCls = i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+    const rankLbl = i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+    return `<div class="lb-item">
+      <div class="lb-rank ${rankCls}">${rankLbl}</div>
+      <div class="lb-av" style="background:${grads[i]}">${(r.admin||'?')[0]}</div>
+      <div class="lb-info">
+        <div class="lb-name">${esc(r.admin)}</div>
+        <div class="lb-sub">${r.count} platform · ${r.excellent} Excellent</div>
+      </div>
+      <div class="lb-score">
+        <div class="lb-sv">${r.avg.toFixed(1)}%</div>
+        <div class="lb-sl">Avg Performa</div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:var(--t3);text-align:center;padding:20px">Tidak ada data</div>';
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   CHARTS
+───────────────────────────────────────────────────────── */
+let charts = {};
+function textColor() { return isDark ? 'rgba(232,244,255,0.55)' : 'rgba(8,23,46,0.55)'; }
+function gridColor() { return isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'; }
+ 
+function renderCharts() {
+  renderChartOffline();
+  renderChartPie();
+  renderChartLive();
+}
+ 
+function renderChartOffline() {
+  const ctx = $('chartOffline'); if (!ctx) return;
+  if (charts.offline) charts.offline.destroy();
+  const offline = D.penjualan.filter(r => (r.Jenis||'').toLowerCase()==='offline');
+  const labels  = offline.map(r => r.Toko||'Toko');
+  const targets  = offline.map(r => parseInt(r.Target||0));
+  const terjuals = offline.map(r => parseInt(r.Terjual||0));
+  charts.offline = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        { label:'Target',  data:targets,  backgroundColor:'rgba(255,255,255,0.1)', borderColor:'rgba(0,198,255,0.4)', borderWidth:1.5, borderRadius:6, borderSkipped:false },
+        { label:'Terjual', data:terjuals, backgroundColor:['rgba(0,198,255,0.7)','rgba(255,107,203,0.7)','rgba(34,197,94,0.7)'], borderRadius:6, borderSkipped:false },
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:textColor(), font:{family:'Inter',size:12}, usePointStyle:true, padding:16 } } },
+      scales:{
+        x:{ ticks:{color:textColor(),font:{family:'Inter',size:12}}, grid:{color:gridColor()}, border:{color:'transparent'} },
+        y:{ ticks:{color:textColor(),font:{family:'Inter',size:12}}, grid:{color:gridColor()}, border:{color:'transparent'} },
+      }
+    }
+  });
+}
+ 
+function renderChartPie() {
+  const ctx = $('chartPie'); if (!ctx) return;
+  if (charts.pie) charts.pie.destroy();
+  const all = D.penjualan.filter(r=>r.Status);
+  const counts = { Achieved:0, Excellent:0, 'Under Process':0, 'Missed Target':0 };
+  all.forEach(r => {
+    const s = r.Status||'';
+    if (counts[s]!==undefined) counts[s]++;
+    else counts['Under Process']++;
+  });
+  charts.pie = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels: Object.keys(counts),
+      datasets:[{ data:Object.values(counts),
+        backgroundColor:['#22C55E','#00C6FF','#F59E0B','#EF4444'],
+        borderColor: isDark ? '#05101E' : '#DDEFFF',
+        borderWidth:2, hoverOffset:8 }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{ position:'bottom', labels:{ color:textColor(), font:{family:'Inter',size:11}, usePointStyle:true, padding:14 } }
+      },
+      cutout:'68%'
+    }
+  });
+}
+ 
+function renderChartLive() {
+  const ctx = $('chartLive'); if (!ctx) return;
+  if (charts.live) charts.live.destroy();
+  const data = D.live.filter(r => (r.Jenis||'').toLowerCase()==='bulanan');
+  const labels = data.map(r=>r.Host||'Host');
+  const totalJams = data.map(r=>parseFloat((r.TotalJam||'0:00:00').split(':')[0])||0);
+  const targets = data.map(() => 60); // Target 60 jam
+  $('dashLiveMonth').textContent = `Target: 60 jam`;
+  charts.live = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        { label:'Target (jam)', data:targets, backgroundColor:'rgba(255,255,255,0.08)', borderColor:'rgba(0,198,255,0.3)', borderWidth:1.5, borderRadius:6, borderSkipped:false },
+        { label:'Total Jam',   data:totalJams, backgroundColor:data.map(r=>hostColor(r.Host)+'BB'), borderRadius:6, borderSkipped:false },
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:textColor(), font:{family:'Inter',size:12}, usePointStyle:true, padding:16 } } },
+      scales:{
+        x:{ ticks:{color:textColor()}, grid:{display:false}, border:{color:'transparent'} },
+        y:{ ticks:{color:textColor()}, grid:{color:gridColor()}, border:{color:'transparent'} },
+      }
+    }
+  });
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   NAVIGATION
+───────────────────────────────────────────────────────── */
+const PAGE_TITLES = {
+  dashboard:'Dashboard', offline:'Penjualan Offline', online:'Penjualan Online',
+  harian:'Harian Online Shop', 'live-bulan':'Live Bulanan', 'live-harian':'Live Harian',
+  chat:'Performa Chat', leaderboard:'Leaderboard',
+};
+ 
+document.querySelectorAll('.sb-item[data-page]').forEach(el => {
+  el.addEventListener('click', () => {
+    const pg = el.dataset.page;
+    document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    $(`page-${pg}`)?.classList.add('active');
+    $('pgTitle').textContent = PAGE_TITLES[pg] || pg;
+    if (window.innerWidth <= 900) closeSb();
+    if (pg==='dashboard') renderCharts();
+  });
+});
+ 
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR MOBILE
+───────────────────────────────────────────────────────── */
+$('hamBtn').onclick = () => { $('sidebar').classList.toggle('open'); $('sbOv').classList.toggle('visible'); };
+$('sbOv').onclick   = closeSb;
+function closeSb() { $('sidebar').classList.remove('open'); $('sbOv').classList.remove('visible'); }
+document.querySelector('.sb-ov').style.cssText += ';pointer-events:none';
+$('sbOv').style.cssText += ';pointer-events:none';
+const sbOvEl = $('sbOv');
+sbOvEl.style.pointerEvents = 'none';
+$('sidebar').addEventListener('transitionend', () => {
+  if ($('sidebar').classList.contains('open')) sbOvEl.style.pointerEvents = 'all';
+  else sbOvEl.style.pointerEvents = 'none';
+});
+$('hamBtn').addEventListener('click', () => {
+  if ($('sidebar').classList.contains('open')) sbOvEl.style.pointerEvents = 'all';
+});
+ 
+/* ─────────────────────────────────────────────────────────
+   TOAST
+───────────────────────────────────────────────────────── */
+function toast(msg, type='info') {
+  const icons = { ok:'✅', info:'ℹ️', warn:'⚠️', err:'❌' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  $('toastBox').appendChild(el);
+  setTimeout(() => { el.classList.add('hiding'); setTimeout(()=>el.remove(), 300); }, 3500);
+}
+ 
+/* ─────────────────────────────────────────────────────────
+   LOADING
+───────────────────────────────────────────────────────── */
+function showLoad(v) { $('loadOv').classList.toggle('hidden', !v); }
+ 
+/* ─────────────────────────────────────────────────────────
+   CHART.JS DEFAULTS
+───────────────────────────────────────────────────────── */
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size   = 12;
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(5,16,30,0.92)';
+Chart.defaults.plugins.tooltip.padding = 11;
+Chart.defaults.plugins.tooltip.cornerRadius = 9;
+ 
+/* ─────────────────────────────────────────────────────────
+   AUTO REFRESH — setiap 5 menit
+───────────────────────────────────────────────────────── */
+setInterval(() => fetchAll(false), 5 * 60 * 1000);
+ 
+/* ─────────────────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  showLoad(true);
+  // Langsung load dummy dulu supaya tampil cepat,
+  // lalu coba fetch data asli
+  loadDummy();
+  renderAll();
+  setTimeout(() => {
+    fetchAll(false).finally(() => showLoad(false));
+  }, 400);
+  toast('Selamat datang — Mutiara Group Dashboard 🌟', 'ok');
+});
+</script>
+</body>
+</html>
+ 
